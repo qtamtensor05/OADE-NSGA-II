@@ -11,6 +11,7 @@ import random
 import numpy as np
 
 from .core import CreationMode, Individual, ProblemWrapper
+from ._native import success_flags
 from .configuration import FIXED_PARAMETERS
 from shared.population import make_initial_population
 from .operators import (
@@ -256,10 +257,9 @@ class OADE_NSGAII:
         if de_offspring or sbx_offspring:
             pool = reference_population if reference_population is not None else self.population + offspring
             objectives = np.asarray([ind.F for ind in pool])
-            for ind in de_offspring + sbx_offspring:
-                dominated = np.any(np.all(objectives <= ind.F, axis=1)
-                                   & np.any(objectives < ind.F, axis=1))
-                if not dominated:
+            trials = de_offspring + sbx_offspring
+            for ind, success in zip(trials, success_flags(objectives, trials)):
+                if success:
                     (successful_de if ind.creation_mode == CreationMode.DE else successful_sbx).append(ind)
 
         total = len(de_offspring) + len(sbx_offspring)

@@ -9,7 +9,11 @@ from typing import List
 
 import numpy as np
 from scipy.spatial.distance import cdist
+import scipy
 from scipy.stats import cauchy
+
+# Scalar sampling parity was verified for this SciPy implementation.
+_FAST_CAUCHY = scipy.__version__ == '1.18.1'
 
 from .core import CreationMode, Individual, ProblemWrapper
 from .selection import environmental_selection
@@ -73,7 +77,9 @@ def de_mutation(
         CR ~ Normal(mean_CR, 0.1), clip vào [0.0, 1.0]
     """
     target     = population[target_idx]
-    F          = float(np.clip(cauchy.rvs(loc=mean_F,  scale=0.1), 0.1, 1.0))
+    sample = (0.1 * cauchy._ppf(np.random.uniform()) + mean_F if _FAST_CAUCHY
+              else cauchy.rvs(loc=mean_F, scale=0.1))
+    F          = float(np.clip(sample, 0.1, 1.0))
     CR         = float(np.clip(np.random.normal(mean_CR, 0.1),      0.0, 1.0))
     use_global = np.random.rand() < 0.3
 
@@ -147,26 +153,24 @@ def sbx_crossover_mutation(
 def _sbx_crossover(x1: np.ndarray, x2: np.ndarray, xl: np.ndarray, xu: np.ndarray, n_var: int, eta_c: float) -> np.ndarray:
     """Áp dụng SBX crossover và trả về offspring thứ nhất."""
     child = x1.copy()
-    u         = np.random.rand(n_var)
-    diff_mask = np.abs(x1 - x2) > 1e-14
-    idx       = (u <= 0.5) & diff_mask
-
-    if not np.any(idx):
+    active = np.flatnonzero((np.random.rand(n_var) <= 0.5) & (np.abs(x1 - x2) > 1e-14))
+    if not active.size:
         return child
-
-    y1, y2 = np.minimum(x1[idx], x2[idx]), np.maximum(x1[idx], x2[idx])
-    yl, yu  = xl[idx], xu[idx]
-    u_sbx   = np.random.rand(np.sum(idx))
-
-    beta  = 1.0 + 2.0 * (y1 - yl) / (y2 - y1)
+    a, b = x1[active], x2[active]
+    low, high = np.minimum(a, b), np.maximum(a, b)
+    lower, upper = xl[active], xu[active]
+    width = high - low
+    u = np.random.rand(active.size)
+    beta = 1.0 + 2.0 * (low - lower) / width
     alpha = 2.0 - beta ** (-(eta_c + 1.0))
-
-    betaq      = np.empty_like(u_sbx)
-    lo         = u_sbx <= 1.0 / alpha
-    betaq[lo]  = (u_sbx[lo]  * alpha[lo])  ** (1.0 / (eta_c + 1.0))
-    betaq[~lo] = (1.0 / (2.0 - u_sbx[~lo] * alpha[~lo])) ** (1.0 / (eta_c + 1.0))
-
-    child[idx] = np.clip(0.5 * (y1 + y2 - betaq * (y2 - y1)), yl, yu)
+    product = u * alpha
+    left = u <= 1.0 / alpha
+    right = ~left
+    power = 1.0 / (eta_c + 1.0)
+    factor = np.empty_like(u)
+    factor[left] = product[left] ** power
+    factor[right] = (1.0 / (2.0 - product[right])) ** power
+    child[active] = np.clip(0.5 * (low + high - factor * width), lower, upper)
     return child
 
 

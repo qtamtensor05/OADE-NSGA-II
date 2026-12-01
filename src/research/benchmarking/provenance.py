@@ -60,6 +60,8 @@ def protocol(cfg: dict, specs: list) -> dict:
 
 def make_manifest(cfg: dict, specs: list) -> dict:
     sources = sorted([*ROOT.joinpath("src").rglob("*.py"),
+                      ROOT / "src/oade_nsga2/kernels.rs", ROOT / "src/oade_nsga2/build_native.ps1",
+                      *ROOT.joinpath("src/oade_nsga2").glob("oade_v1.dll"),
                       ROOT / "requirements.txt", ROOT / "pyproject.toml"])
     hashes = {path.relative_to(ROOT).as_posix(): file_hash(path) for path in sources}
     try:

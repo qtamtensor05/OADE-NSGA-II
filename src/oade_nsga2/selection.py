@@ -9,6 +9,7 @@ import numpy as np
 from scipy.spatial.distance import cdist
 
 from .core import Individual
+from . import _native
 
 
 # Fast Non-Dominated Sort
@@ -23,6 +24,8 @@ def fast_non_dominated_sort(population: List[Individual]) -> List[List[Individua
         return []
 
     F = np.array([ind.F for ind in population])
+    if _native.library is not None and F.ndim == 2 and F.dtype == np.float64:
+        return _native.sort_fronts(population, F)
     n = len(population)
 
     leq = (F[:, None, :] <= F[None, :, :]).all(axis=2)

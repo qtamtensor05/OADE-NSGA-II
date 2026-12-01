@@ -1,0 +1,488 @@
+[
+  {
+    "problem": "zdt1",
+    "seed": 42,
+    "variant": "python",
+    "seconds": 1.213367699999253,
+    "evaluations": 3168,
+    "igd": 0.01108709705975815,
+    "hv": 0.8569825156992156
+  },
+  {
+    "problem": "zdt1",
+    "seed": 42,
+    "variant": "sort",
+    "seconds": 0.9959491999998136,
+    "evaluations": 3168,
+    "igd": 0.01108709705975815,
+    "hv": 0.8569825156992156
+  },
+  {
+    "problem": "zdt1",
+    "seed": 42,
+    "variant": "sort_adapt",
+    "seconds": 0.8349074999996446,
+    "evaluations": 3168,
+    "igd": 0.01108709705975815,
+    "hv": 0.8569825156992156
+  },
+  {
+    "problem": "zdt1",
+    "seed": 43,
+    "variant": "python",
+    "seconds": 1.1605286000003616,
+    "evaluations": 3161,
+    "igd": 0.005876848946063412,
+    "hv": 0.8680202383956198
+  },
+  {
+    "problem": "zdt1",
+    "seed": 43,
+    "variant": "sort_adapt",
+    "seconds": 0.7741477999993549,
+    "evaluations": 3161,
+    "igd": 0.005876848946063412,
+    "hv": 0.8680202383956198
+  },
+  {
+    "problem": "zdt1",
+    "seed": 43,
+    "variant": "sort",
+    "seconds": 0.940015399998174,
+    "evaluations": 3161,
+    "igd": 0.005876848946063412,
+    "hv": 0.8680202383956198
+  },
+  {
+    "problem": "zdt1",
+    "seed": 44,
+    "variant": "sort",
+    "seconds": 0.93944140000076,
+    "evaluations": 3155,
+    "igd": 0.00839430724875412,
+    "hv": 0.863170090136652
+  },
+  {
+    "problem": "zdt1",
+    "seed": 44,
+    "variant": "python",
+    "seconds": 1.102255499999501,
+    "evaluations": 3155,
+    "igd": 0.00839430724875412,
+    "hv": 0.863170090136652
+  },
+  {
+    "problem": "zdt1",
+    "seed": 44,
+    "variant": "sort_adapt",
+    "seconds": 0.7851432000006753,
+    "evaluations": 3155,
+    "igd": 0.00839430724875412,
+    "hv": 0.863170090136652
+  },
+  {
+    "problem": "zdt1",
+    "seed": 45,
+    "variant": "sort",
+    "seconds": 0.8906000999986645,
+    "evaluations": 3153,
+    "igd": 0.00713537258457561,
+    "hv": 0.8660497446664182
+  },
+  {
+    "problem": "zdt1",
+    "seed": 45,
+    "variant": "sort_adapt",
+    "seconds": 0.7708919999995487,
+    "evaluations": 3153,
+    "igd": 0.00713537258457561,
+    "hv": 0.8660497446664182
+  },
+  {
+    "problem": "zdt1",
+    "seed": 45,
+    "variant": "python",
+    "seconds": 0.9869989000003443,
+    "evaluations": 3153,
+    "igd": 0.00713537258457561,
+    "hv": 0.8660497446664182
+  },
+  {
+    "problem": "zdt1",
+    "seed": 46,
+    "variant": "sort_adapt",
+    "seconds": 0.7566303000007792,
+    "evaluations": 3156,
+    "igd": 0.00724692261349098,
+    "hv": 0.8656180114221627
+  },
+  {
+    "problem": "zdt1",
+    "seed": 46,
+    "variant": "python",
+    "seconds": 1.0738931000000775,
+    "evaluations": 3156,
+    "igd": 0.00724692261349098,
+    "hv": 0.8656180114221627
+  },
+  {
+    "problem": "zdt1",
+    "seed": 46,
+    "variant": "sort",
+    "seconds": 0.9639290000013716,
+    "evaluations": 3156,
+    "igd": 0.00724692261349098,
+    "hv": 0.8656180114221627
+  },
+  {
+    "problem": "zdt1",
+    "seed": 47,
+    "variant": "sort_adapt",
+    "seconds": 0.7868071999987478,
+    "evaluations": 3169,
+    "igd": 0.07861543891686605,
+    "hv": 0.811032819499263
+  },
+  {
+    "problem": "zdt1",
+    "seed": 47,
+    "variant": "sort",
+    "seconds": 0.9440430999984528,
+    "evaluations": 3169,
+    "igd": 0.07861543891686605,
+    "hv": 0.811032819499263
+  },
+  {
+    "problem": "zdt1",
+    "seed": 47,
+    "variant": "python",
+    "seconds": 1.0867874999994456,
+    "evaluations": 3169,
+    "igd": 0.07861543891686605,
+    "hv": 0.811032819499263
+  },
+  {
+    "problem": "zdt4",
+    "seed": 42,
+    "variant": "python",
+    "seconds": 1.2093839000003754,
+    "evaluations": 3165,
+    "igd": 24.972944030429993,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 42,
+    "variant": "sort",
+    "seconds": 0.9374894999991739,
+    "evaluations": 3165,
+    "igd": 24.972944030429993,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 42,
+    "variant": "sort_adapt",
+    "seconds": 0.7714460000006511,
+    "evaluations": 3165,
+    "igd": 24.972944030429993,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 43,
+    "variant": "python",
+    "seconds": 1.2285174000007828,
+    "evaluations": 3168,
+    "igd": 12.625855441037347,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 43,
+    "variant": "sort_adapt",
+    "seconds": 0.8136949999993703,
+    "evaluations": 3168,
+    "igd": 12.625855441037347,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 43,
+    "variant": "sort",
+    "seconds": 0.9619622000000163,
+    "evaluations": 3168,
+    "igd": 12.625855441037347,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 44,
+    "variant": "sort",
+    "seconds": 0.9219367000018792,
+    "evaluations": 3151,
+    "igd": 10.022796694893254,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 44,
+    "variant": "python",
+    "seconds": 1.2593333999993774,
+    "evaluations": 3151,
+    "igd": 10.022796694893254,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 44,
+    "variant": "sort_adapt",
+    "seconds": 0.8140782999985277,
+    "evaluations": 3151,
+    "igd": 10.022796694893254,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 45,
+    "variant": "sort",
+    "seconds": 0.9373020999987602,
+    "evaluations": 3152,
+    "igd": 21.49141445071738,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 45,
+    "variant": "sort_adapt",
+    "seconds": 0.7655961000000389,
+    "evaluations": 3152,
+    "igd": 21.49141445071738,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 45,
+    "variant": "python",
+    "seconds": 1.220386400001189,
+    "evaluations": 3152,
+    "igd": 21.49141445071738,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 46,
+    "variant": "sort_adapt",
+    "seconds": 0.7945325000005141,
+    "evaluations": 3151,
+    "igd": 11.862804583279718,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 46,
+    "variant": "python",
+    "seconds": 1.2416146000005028,
+    "evaluations": 3151,
+    "igd": 11.862804583279718,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 46,
+    "variant": "sort",
+    "seconds": 0.956463299999541,
+    "evaluations": 3151,
+    "igd": 11.862804583279718,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 47,
+    "variant": "sort_adapt",
+    "seconds": 0.789195099999688,
+    "evaluations": 3164,
+    "igd": 13.13648212266502,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 47,
+    "variant": "sort",
+    "seconds": 0.9618881000005786,
+    "evaluations": 3164,
+    "igd": 13.13648212266502,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt4",
+    "seed": 47,
+    "variant": "python",
+    "seconds": 1.190635399999337,
+    "evaluations": 3164,
+    "igd": 13.13648212266502,
+    "hv": 0.0
+  },
+  {
+    "problem": "zdt6",
+    "seed": 42,
+    "variant": "python",
+    "seconds": 1.1427188999987266,
+    "evaluations": 3170,
+    "igd": 0.26244651036227595,
+    "hv": 0.17411956957956895
+  },
+  {
+    "problem": "zdt6",
+    "seed": 42,
+    "variant": "sort",
+    "seconds": 0.9394300000008116,
+    "evaluations": 3170,
+    "igd": 0.26244651036227595,
+    "hv": 0.17411956957956895
+  },
+  {
+    "problem": "zdt6",
+    "seed": 42,
+    "variant": "sort_adapt",
+    "seconds": 0.811620200001471,
+    "evaluations": 3170,
+    "igd": 0.26244651036227595,
+    "hv": 0.17411956957956895
+  },
+  {
+    "problem": "zdt6",
+    "seed": 43,
+    "variant": "python",
+    "seconds": 1.1637278000007427,
+    "evaluations": 3168,
+    "igd": 0.23682357730266124,
+    "hv": 0.19789077581364334
+  },
+  {
+    "problem": "zdt6",
+    "seed": 43,
+    "variant": "sort_adapt",
+    "seconds": 0.7603998999984469,
+    "evaluations": 3168,
+    "igd": 0.23682357730266124,
+    "hv": 0.19789077581364334
+  },
+  {
+    "problem": "zdt6",
+    "seed": 43,
+    "variant": "sort",
+    "seconds": 0.9475838000012118,
+    "evaluations": 3168,
+    "igd": 0.23682357730266124,
+    "hv": 0.19789077581364334
+  },
+  {
+    "problem": "zdt6",
+    "seed": 44,
+    "variant": "sort",
+    "seconds": 0.9293846999999005,
+    "evaluations": 3150,
+    "igd": 0.20552415672406732,
+    "hv": 0.22582694657973187
+  },
+  {
+    "problem": "zdt6",
+    "seed": 44,
+    "variant": "python",
+    "seconds": 1.1612135999989732,
+    "evaluations": 3150,
+    "igd": 0.20552415672406732,
+    "hv": 0.22582694657973187
+  },
+  {
+    "problem": "zdt6",
+    "seed": 44,
+    "variant": "sort_adapt",
+    "seconds": 0.7616817000002811,
+    "evaluations": 3150,
+    "igd": 0.20552415672406732,
+    "hv": 0.22582694657973187
+  },
+  {
+    "problem": "zdt6",
+    "seed": 45,
+    "variant": "sort",
+    "seconds": 0.9060168000014528,
+    "evaluations": 3159,
+    "igd": 0.2500406739094805,
+    "hv": 0.18808975696415073
+  },
+  {
+    "problem": "zdt6",
+    "seed": 45,
+    "variant": "sort_adapt",
+    "seconds": 0.7778021999997691,
+    "evaluations": 3159,
+    "igd": 0.2500406739094805,
+    "hv": 0.18808975696415073
+  },
+  {
+    "problem": "zdt6",
+    "seed": 45,
+    "variant": "python",
+    "seconds": 1.16154220000044,
+    "evaluations": 3159,
+    "igd": 0.2500406739094805,
+    "hv": 0.18808975696415073
+  },
+  {
+    "problem": "zdt6",
+    "seed": 46,
+    "variant": "sort_adapt",
+    "seconds": 0.7907743999985541,
+    "evaluations": 3154,
+    "igd": 0.33612966398701066,
+    "hv": 0.12076096302758733
+  },
+  {
+    "problem": "zdt6",
+    "seed": 46,
+    "variant": "python",
+    "seconds": 1.176919200001521,
+    "evaluations": 3154,
+    "igd": 0.33612966398701066,
+    "hv": 0.12076096302758733
+  },
+  {
+    "problem": "zdt6",
+    "seed": 46,
+    "variant": "sort",
+    "seconds": 0.993066799999724,
+    "evaluations": 3154,
+    "igd": 0.33612966398701066,
+    "hv": 0.12076096302758733
+  },
+  {
+    "problem": "zdt6",
+    "seed": 47,
+    "variant": "sort_adapt",
+    "seconds": 0.7725880000011784,
+    "evaluations": 3167,
+    "igd": 0.3086354985044341,
+    "hv": 0.1281858239129441
+  },
+  {
+    "problem": "zdt6",
+    "seed": 47,
+    "variant": "sort",
+    "seconds": 0.961396099999547,
+    "evaluations": 3167,
+    "igd": 0.3086354985044341,
+    "hv": 0.1281858239129441
+  },
+  {
+    "problem": "zdt6",
+    "seed": 47,
+    "variant": "python",
+    "seconds": 1.2138234999993074,
+    "evaluations": 3167,
+    "igd": 0.3086354985044341,
+    "hv": 0.1281858239129441
+  }
+]

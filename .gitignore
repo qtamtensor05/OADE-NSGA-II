@@ -45,3 +45,5 @@ results/figures/*.tiff
 
 # Local benchmark and report-generation logs
 *.log
+
+/src/oade_nsga2/oade_v1.*

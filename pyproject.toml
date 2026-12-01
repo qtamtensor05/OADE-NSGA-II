@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oade-nsga2-research"
-version = "0.1.0"
+version = "0.2.0"
 description = "Budget-controlled OADE-NSGA-II research experiments"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,4 +22,8 @@ oade = "research.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["oade_nsga2*", "nsga2*", "rnsga2*", "dnsga2*", "cgde_nsga2*", "ce_moea*", "gde3*", "nsde*", "research*", "shared*"]
+
+
+[tool.setuptools.package-data]
+oade_nsga2 = ["kernels.rs", "build_native.ps1"]
 
