@@ -1,0 +1,38 @@
+[
+  {
+    "name": "OADE_NSGAII",
+    "runner": "local_oade",
+    "params": {},
+    "class_path": null,
+    "sampling": null,
+    "auto_ref_points": false
+  },
+  {
+    "name": "GDE3",
+    "runner": "pymoo",
+    "params": {
+      "variant": "DE/rand/1/bin",
+      "F": 0.5,
+      "CR": 0.5,
+      "gamma": 0.0001,
+      "de_repair": "bounce-back"
+    },
+    "class_path": "pymoo.algorithms.moo.gde3.GDE3",
+    "sampling": "initial_population",
+    "auto_ref_points": false
+  },
+  {
+    "name": "NSDE",
+    "runner": "pymoo",
+    "params": {
+      "variant": "DE/rand/1/bin",
+      "F": 0.5,
+      "CR": 0.5,
+      "gamma": 0.0001,
+      "de_repair": "bounce-back"
+    },
+    "class_path": "pymoo.algorithms.moo.nsde.NSDE",
+    "sampling": "initial_population",
+    "auto_ref_points": false
+  }
+]

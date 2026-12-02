@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "experiment_id": "dtlz_six_fixed_oade_v1",
+  "execution_id": "20261201T185410Z_f3c5ba1f",
+  "created_utc": "2026-12-01T18:54:10.696742+00:00",
+  "command": [
+    "C:\\Users\\quangTam\\Documents\\GitHub\\OADE-NSGA-II\\.venv\\Scripts\\python.exe",
+    "C:\\Users\\quangTam\\Documents\\GitHub\\OADE-NSGA-II\\src\\research\\__main__.py",
+    "benchmark-dtlz",
+    "--config",
+    "config/suites/dtlz_six_fixed_oade.yaml",
+    "--experiment",
+    "dtlz_six_fixed_oade_v1"
+  ]
+}

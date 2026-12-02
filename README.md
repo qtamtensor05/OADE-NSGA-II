@@ -10,7 +10,7 @@ OADE-NSGA-II combines DE/SBX offspring generation, F/CR adaptation, periodic opp
 - **Only on the original ZDT — ZDT1/2/3:** OADE's significant advantage reverses when the optimum is not on the bound; NSGA-II then has 20–40% lower IGD than OADE.
 - **Not won — ZDT4:** on the original problem OADE does not differ significantly from NSGA-II/D-NSGA-II. With the optimum away from the domain centre, OADE is trapped on a local front in 29/30 runs. The OBL benefit on ZDT4 comes mainly from the optimum lying at the centre.
 - **Mechanisms:** there is no evidence yet that F/CR adaptation, operator-probability adaptation or restart improve quality. Fixed F/CR beats the full version on ZDT4; DE-only beats it on ZDT6.
-- **Scope:** two-objective ZDT only, at one budget of 20,000 FE. DTLZ/WFG, M>2 and real-world problems have not been run with the current algorithm set.
+- **Scope:** two-objective ZDT only, at one budget of 20,000 FE. The DTLZ1–7 comparison with GDE3 and NSDE is complete. WFG and real-world results are pending.
 
 Details: [limitations when reading the comparison](#limitations-when-reading-the-comparison) and [research status](#research-status).
 
@@ -162,6 +162,121 @@ Points show medians and segments show Q1–Q3 on a shared log10 axis, not confid
 
 <!-- six-solver-audited-results:end -->
 
+## Comparison on DTLZ1–7
+
+OADE-NSGA-II, GDE3 and NSDE ran on 21 configurations (seven problems with two, three or five objectives), with population 100, a budget of 20,000 evaluations, five workers and 20 paired seeds (42–61). Of 1,260 runs, 1,259 were valid. NSDE returned a collapsed front on DTLZ4 with M = 2 at seed 52. Its statistics for that configuration use 19 runs.
+
+Each cell gives the mean (best run) across valid seeds. Bold marks the best mean and best individual run separately within each row, using unrounded values.
+
+Each statistical table counts outcomes across seven problems at the indicated M. Paired Wilcoxon tests use Holm correction across all 42 comparisons per metric at α = 0.05.
+
+### M = 2
+
+#### IGD ↓ — mean (best)
+
+| Problem | GDE3 | NSDE | OADE_NSGAII |
+|---|---:|---:|---:|
+| DTLZ1 | **0.002152** (**0.002041**) | 0.002195 (0.002061) | 0.002237 (0.002125) |
+| DTLZ2 | 0.005002 (0.004687) | **0.004926** (**0.004604**) | 0.005088 (0.004664) |
+| DTLZ3 | 62.96 (45.36) | 49.03 (31.52) | **1.375** (**0.00981**) |
+| DTLZ4 | 0.04192 (0.004745) | 0.04385 (**0.004689**) | **0.005104** (0.004788) |
+| DTLZ5 | 0.004894 (0.004672) | **0.004871** (**0.00459**) | 0.005028 (0.004656) |
+| DTLZ6 | 0.05143 (0.0428) | 0.03625 (0.02978) | **0.004979** (**0.004626**) |
+| DTLZ7 | 0.005182 (0.004857) | **0.005174** (**0.00484**) | 0.07471 (0.004851) |
+
+#### HV ↑ — mean (best)
+
+| Problem | GDE3 | NSDE | OADE_NSGAII |
+|---|---:|---:|---:|
+| DTLZ1 | 0.2334 (0.2335) | **0.2334** (**0.2335**) | 0.2332 (0.2334) |
+| DTLZ2 | **0.4199** (**0.4202**) | 0.4198 (0.4201) | 0.419 (0.4194) |
+| DTLZ3 | 0 (0) | 0 (0) | **0.07653** (**0.4115**) |
+| DTLZ4 | 0.4044 (0.4201) | 0.4036 (**0.4202**) | **0.4189** (0.4193) |
+| DTLZ5 | **0.4199** (**0.4202**) | 0.4198 (0.4201) | 0.419 (0.4194) |
+| DTLZ6 | 0.3373 (0.3537) | 0.3631 (0.3744) | **0.4199** (**0.4202**) |
+| DTLZ7 | 0.7505 (0.7509) | **0.7507** (0.7511) | 0.7071 (**0.7518**) |
+
+#### Paired comparisons by seed
+
+| Metric | Comparator | OADE better | No significant difference | Comparator better |
+|---|---|---:|---:|---:|
+| IGD | GDE3 | 2 | 4 | 1 |
+| IGD | NSDE | 2 | 5 | 0 |
+| HV | GDE3 | 1 | 2 | 4 |
+| HV | NSDE | 1 | 2 | 4 |
+
+### M = 3
+
+#### IGD ↓ — mean (best)
+
+| Problem | GDE3 | NSDE | OADE_NSGAII |
+|---|---:|---:|---:|
+| DTLZ1 | 0.04441 (**0.02615**) | 0.0429 (0.02731) | **0.02873** (0.02649) |
+| DTLZ2 | 0.07254 (**0.06803**) | **0.07228** (0.06848) | 0.07563 (0.06981) |
+| DTLZ3 | 78.98 (48.69) | 79.16 (59.08) | **2.615** (**0.1064**) |
+| DTLZ4 | **0.0716** (0.06821) | 0.07224 (**0.06785**) | 0.07849 (0.07285) |
+| DTLZ5 | 0.005773 (0.005313) | **0.005589** (**0.005194**) | 0.005881 (0.005321) |
+| DTLZ6 | 0.1981 (0.148) | 0.1908 (0.1469) | **0.005146** (**0.004874**) |
+| DTLZ7 | 0.09268 (0.0725) | **0.07864** (0.07205) | 0.2495 (**0.07192**) |
+
+#### HV ↑ — mean (best)
+
+| Problem | GDE3 | NSDE | OADE_NSGAII |
+|---|---:|---:|---:|
+| DTLZ1 | 0.1772 (**0.1863**) | 0.1775 (0.1856) | **0.185** (0.1862) |
+| DTLZ2 | 0.6781 (0.6868) | 0.6797 (0.6884) | **0.6852** (**0.6961**) |
+| DTLZ3 | 0 (0) | 0 (0) | **0.05228** (**0.5899**) |
+| DTLZ4 | 0.6824 (**0.6966**) | **0.6842** (0.6964) | 0.6827 (0.6946) |
+| DTLZ5 | 0.1507 (**0.1513**) | **0.1507** (0.1509) | 0.1504 (0.1508) |
+| DTLZ6 | 0.03614 (0.05541) | 0.0388 (0.05349) | **0.1513** (**0.1515**) |
+| DTLZ7 | 1.163 (1.19) | **1.174** (1.201) | 1.108 (**1.229**) |
+
+#### Paired comparisons by seed
+
+| Metric | Comparator | OADE better | No significant difference | Comparator better |
+|---|---|---:|---:|---:|
+| IGD | GDE3 | 2 | 2 | 3 |
+| IGD | NSDE | 2 | 2 | 3 |
+| HV | GDE3 | 1 | 5 | 1 |
+| HV | NSDE | 1 | 5 | 1 |
+
+### M = 5
+
+#### IGD ↓ — mean (best)
+
+| Problem | GDE3 | NSDE | OADE_NSGAII |
+|---|---:|---:|---:|
+| DTLZ1 | 40.04 (13.45) | 42.88 (20.66) | **1.435** (**0.1231**) |
+| DTLZ2 | 0.7371 (0.6662) | 0.7441 (0.6495) | **0.4101** (**0.3677**) |
+| DTLZ3 | 422 (199.2) | 445.5 (290.8) | **55.54** (**17.12**) |
+| DTLZ4 | 0.6154 (0.4654) | 0.6414 (0.5029) | **0.3598** (**0.3195**) |
+| DTLZ5 | 0.3204 (0.2048) | 0.3332 (0.2456) | **0.08382** (**0.04724**) |
+| DTLZ6 | 8.073 (7.073) | 8.255 (7.646) | **0.2188** (**0.1378**) |
+| DTLZ7 | 0.6541 (0.5933) | 0.6743 (0.5905) | **0.3855** (**0.3665**) |
+
+#### HV ↑ — mean (best)
+
+| Problem | GDE3 | NSDE | OADE_NSGAII |
+|---|---:|---:|---:|
+| DTLZ1 | 0 (0) | 0 (0) | **0.005082** (**0.07045**) |
+| DTLZ2 | 0.04479 (0.09509) | 0.04559 (0.1074) | **0.4998** (**0.6204**) |
+| DTLZ3 | **0** (**0**) | **0** (**0**) | **0** (**0**) |
+| DTLZ4 | 0.1305 (0.3268) | 0.1159 (0.2856) | **0.6806** (**0.8197**) |
+| DTLZ5 | 0.001829 (0.00621) | 0.001668 (0.007099) | **0.01301** (**0.01408**) |
+| DTLZ6 | 0 (0) | 0 (0) | **0.0113** (**0.01207**) |
+| DTLZ7 | 0.2795 (0.4666) | 0.2597 (0.4156) | **1.224** (**1.288**) |
+
+#### Paired comparisons by seed
+
+| Metric | Comparator | OADE better | No significant difference | Comparator better |
+|---|---|---:|---:|---:|
+| IGD | GDE3 | 7 | 0 | 0 |
+| IGD | NSDE | 7 | 0 | 0 |
+| HV | GDE3 | 5 | 2 | 0 |
+| HV | NSDE | 5 | 2 | 0 |
+
+[DTLZ1–7 report and data](docs/reports/dtlz1_7_oade_gde3_nsde.md).
+
 ## Limitations when reading the comparison
 
 ### The advantage depends on where the optimum lies
@@ -291,6 +406,8 @@ DE is necessary, but the adaptive mechanisms have not shown a benefit. Restart n
 | Six-algorithm ZDT comparison (900 runs) | Complete, audited |
 | Mechanism ablation (480 runs) and parameter OFAT (2,100 runs) | Complete, ZDT4/ZDT6 only |
 | Optimum-location bias check (3,720 runs) | Complete; no separate-path audit yet |
-| DTLZ/WFG, M>2, shifted problems with all baselines | Not run with the current algorithm set |
+| DTLZ1–7 with all five baselines | DTLZ1 with M = 2, 3 completed for 30 seeds before the six-solver run stopped. [DTLZ protocol](docs/protocols/dtlz_six_fixed_oade.md) |
+| DTLZ1–7 with GDE3 and NSDE | Completed 1,260 runs (1,259 valid), M = 2, 3, 5, 20 seeds, 20,000 FE. [Combined results](docs/reports/dtlz1_7_oade_gde3_nsde.md) |
+| WFG and shifted problems with all baselines | Not run with the current algorithm set |
 | Tuned baselines (GDE3/NSDE use fixed F=0.5, CR=0.5), MOEA/D-DE | Not available |
 | Manuscript and literature review | Not written; [manuscript](docs/manuscript/manuscript.md) is currently an evidence summary |

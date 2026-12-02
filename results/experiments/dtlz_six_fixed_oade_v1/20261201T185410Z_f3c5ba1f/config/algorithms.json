@@ -1,0 +1,73 @@
+[
+  {
+    "name": "OADE_NSGAII",
+    "runner": "local_oade",
+    "params": {},
+    "class_path": null,
+    "sampling": null,
+    "auto_ref_points": false
+  },
+  {
+    "name": "NSGA2",
+    "runner": "pymoo",
+    "params": {},
+    "class_path": "pymoo.algorithms.moo.nsga2.NSGA2",
+    "sampling": "initial_population",
+    "auto_ref_points": false
+  },
+  {
+    "name": "DNSGA2",
+    "runner": "pymoo",
+    "params": {},
+    "class_path": "pymoo.algorithms.moo.dnsga2.DNSGA2",
+    "sampling": "initial_population",
+    "auto_ref_points": false
+  },
+  {
+    "name": "CGDE_NSGAII",
+    "runner": "local_cgde_nsga2",
+    "params": {
+      "n_neighbors": 5,
+      "f_bounds": [
+        0.2,
+        0.9
+      ],
+      "f_perturbation": 0.2,
+      "cr_bounds": [
+        0.0,
+        1.0
+      ]
+    },
+    "class_path": null,
+    "sampling": null,
+    "auto_ref_points": false
+  },
+  {
+    "name": "GDE3",
+    "runner": "pymoo",
+    "params": {
+      "variant": "DE/rand/1/bin",
+      "F": 0.5,
+      "CR": 0.5,
+      "gamma": 0.0001,
+      "de_repair": "bounce-back"
+    },
+    "class_path": "pymoo.algorithms.moo.gde3.GDE3",
+    "sampling": "initial_population",
+    "auto_ref_points": false
+  },
+  {
+    "name": "NSDE",
+    "runner": "pymoo",
+    "params": {
+      "variant": "DE/rand/1/bin",
+      "F": 0.5,
+      "CR": 0.5,
+      "gamma": 0.0001,
+      "de_repair": "bounce-back"
+    },
+    "class_path": "pymoo.algorithms.moo.nsde.NSDE",
+    "sampling": "initial_population",
+    "auto_ref_points": false
+  }
+]

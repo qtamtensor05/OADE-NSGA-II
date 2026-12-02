@@ -41,6 +41,9 @@ def reference_front(problem, problem_cfg: dict) -> np.ndarray:
     """Create a deterministic reference front for ZDT/DTLZ-style problems."""
 
     name = str(problem_cfg["name"]).lower()
+    if name in ("dtlz5", "dtlz6", "dtlz7"):
+        from .dtlz_fronts import reference_front as dtlz_reference_front
+        return dtlz_reference_front(problem, name)
     if name.startswith(("dtlz", "wfg")):
         n_obj = int(problem.n_obj)
         partitions_by_objectives = {2: 200, 3: 20, 5: 6}

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "experiment_id": "dtlz5_7_oade_gde3_nsde",
+  "execution_id": "20261202T045249Z_2d9679e5",
+  "created_utc": "2026-12-02T04:52:49.611485+00:00",
+  "command": [
+    "C:\\Users\\quangTam\\Documents\\GitHub\\OADE-NSGA-II\\.venv\\Scripts\\python.exe",
+    "C:\\Users\\quangTam\\Documents\\GitHub\\OADE-NSGA-II\\src\\research\\__main__.py",
+    "benchmark-dtlz",
+    "--config",
+    "config/suites/dtlz5_7_oade_gde3_nsde.yaml",
+    "--experiment",
+    "dtlz5_7_oade_gde3_nsde"
+  ]
+}
