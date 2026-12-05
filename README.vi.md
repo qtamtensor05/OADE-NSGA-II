@@ -2,6 +2,8 @@
 
 **Ngôn ngữ:** [English](README.md) | **Tiếng Việt**
 
+Khi sử dụng lại tài liệu hoặc mã nguồn của dự án, bạn cần xin phép trước bằng văn bản và trích dẫn phiên bản đã dùng. Xem [điều khoản, cách xin phép và mẫu trích dẫn](LICENSE).
+
 OADE-NSGA-II kết hợp sinh nghiệm DE/SBX, thích nghi F/CR, bơm đa dạng OBL định kỳ, adaptive restart và chọn lọc NSGA-II. Bản 0.2.0 tích hợp Rust vào solver OADE chính. Xem [lịch sử cập nhật, hướng dẫn build và kết quả đối chứng](CHANGELOG.md).
 
 ## Tóm tắt bằng chứng (cập nhật 27/11/2026)

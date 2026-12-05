@@ -2,6 +2,8 @@
 
 **Language:** **English** | [Tiếng Việt](README.vi.md)
 
+Reusing project material requires prior written permission and a citation identifying the version used. See the [permission terms and suggested citation](LICENSE).
+
 OADE-NSGA-II combines DE/SBX offspring generation, F/CR adaptation, periodic opposition-based diversity injection, adaptive restart and NSGA-II survival. Version 0.2.0 integrates Rust acceleration into the fixed OADE solver. See the [release history, build instructions and parity results](CHANGELOG.md).
 
 ## Evidence summary (updated 27 November 2026)
