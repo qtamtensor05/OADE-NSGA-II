@@ -33,6 +33,34 @@ front = solver.run()
 
 Ví dụ này chạy theo số thế hệ; để so sánh ở cap objective cố định, dùng pipeline benchmark và runner `local_oade`.
 
+### Lưu đồ một lượt chạy
+
+Lưu đồ mô tả vòng lặp của bản chính. Mỗi thế hệ bắt đầu bằng việc kiểm tra quần thể cha và kết thúc khi đã chọn quần thể cho thế hệ kế tiếp. [Mã nguồn của `OADE_NSGAII.run()`](../../src/oade_nsga2/algorithm.py)
+
+```mermaid
+flowchart TD
+    init(["Khởi tạo theo seed và đánh giá quần thể ban đầu"]) --> loop{"Còn thế hệ cần chạy?"}
+    loop -->|Không| result(["Trả về giá trị mục tiêu của quần thể cuối"])
+    loop -->|Có| stalled{"Đủ 20 thế hệ trì trệ và đa dạng đã suy giảm?"}
+    stalled -->|Có| restart["Giữ cá thể ưu tú, sinh lại phần còn lại bằng OBL hoặc nhiễu Gauss"]
+    stalled -->|Không| children
+    restart --> children["Với mỗi cá thể, chọn toán tử theo xác suất DE để sinh một nghiệm con"]
+    children --> de["DE: đột biến và lai ghép"]
+    children --> sbx["SBX: lai ghép và đột biến đa thức"]
+    de --> periodic{"Chỉ số thế hệ là 0, 10, 20, …?"}
+    sbx --> periodic
+    periodic -->|Có| obl["Bổ sung nghiệm đối lập theo OBL"]
+    periodic -->|Không| evaluate
+    obl --> evaluate["Đánh giá các nghiệm con chưa có giá trị mục tiêu"]
+    evaluate --> pool["Gộp cha và con, lưu tập gốc để đánh giá thành công"]
+    pool --> select["Loại trùng, bổ sung nếu thiếu, chọn quần thể theo hạng Pareto và khoảng cách chen chúc"]
+    select --> adapt["Dùng tập gốc để cập nhật trung bình F, CR và xác suất chọn DE"]
+    adapt --> history["Ghi lịch sử thế hệ"]
+    history --> loop
+```
+
+Hai nhánh DE và SBX biểu diễn lựa chọn **cho từng cá thể**, nên một thế hệ có thể dùng cả hai toán tử. OBL (học đối lập) bổ sung nghiệm theo lịch riêng, kể cả khi quần thể vẫn tiến triển. Khi chạy benchmark với ngân sách cố định, các lượt đánh giá để tạo nghiệm đối lập hoặc khởi động lại đều được tính vào ngân sách chung.
+
 ## Bản nghiên cứu — giữ các tùy chọn và instrumentation
 
 Mã nguồn cũ đã chuyển vào [`src/research/oade_nsga2/`](../../src/research/oade_nsga2/), import bằng `research.oade_nsga2`. Runner: `local_oade_research`.
