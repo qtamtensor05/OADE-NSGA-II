@@ -4,7 +4,7 @@
 
 OADE-NSGA-II là thuật toán tối ưu đa mục tiêu kết hợp tiến hóa vi phân và lai ghép nhị phân mô phỏng với cơ chế chọn lọc của NSGA-II. Dự án có bản Python và tùy chọn tăng tốc bằng Rust.
 
-**OADE-NSGA-II gốc** được chốt tại [oade_nsga2](src/oade_nsga2/) và dùng [cấu hình đối chứng](config/algorithms/oade_nsga2.yaml). **OADE-GapSearch** là thuật toán nâng cấp từ OADE, có [package riêng](src/oade_nsga2_gapsearch/) và [cấu hình benchmark riêng](config/algorithms/oade_gapsearch.yaml). Thuật toán này dùng GapSearch cho hai và ba mục tiêu, dùng các toán tử OADE gốc từ bốn mục tiêu trở lên. Biến thể GapSearch năm mục tiêu nằm trong [research](src/research/gap_dtlz_many_report.md).
+**OADE-NSGA-II gốc** được chốt tại [oade_nsga2](src/oade_nsga2/) và dùng [cấu hình đối chứng](config/algorithms/oade_nsga2.yaml). **OADE-GapSearch** là thuật toán nâng cấp từ OADE, có [package riêng](src/oade_nsga2_gapsearch/) và [cấu hình benchmark riêng](config/algorithms/oade_gapsearch.yaml). Thuật toán dùng GapSearch cho hai, ba và năm mục tiêu. Nhánh năm mục tiêu kết hợp sửa tọa độ với chọn lọc theo hướng. Các số mục tiêu khác dùng toán tử OADE gốc.
 
 ## Kết quả thực nghiệm
 
@@ -15,9 +15,9 @@ Mỗi lần chạy có ngân sách 20.000 lượt đánh giá hàm mục tiêu. 
 | ZDT · 2 mục tiêu | OADE-GapSearch đạt IGD trung bình thấp nhất và HV trung bình cao nhất trên cả năm bài đã thử khi so với NSGA-II và OADE gốc. |
 | DTLZ1–7 · 2 mục tiêu | OADE-GapSearch đạt IGD trung bình thấp nhất trên cả bảy bài và HV trung bình cao nhất trên sáu bài. NSDE dẫn đầu về HV trung bình trên DTLZ4. |
 | DTLZ1–7 · 3 mục tiêu | GapSearch đạt HV trung bình cao nhất trên cả bảy bài. So với OADE gốc, kiểm định ghép cặp nghiêng về GapSearch trên sáu bài về HV và bốn bài về IGD. |
-| DTLZ1–7 · 5 mục tiêu | OADE đạt IGD thấp hơn cả GDE3 và NSDE có ý nghĩa thống kê trên cả bảy bài, đồng thời đạt HV cao hơn trên năm bài. Hai bài còn lại chưa cho thấy khác biệt có ý nghĩa thống kê về HV với từng đối thủ. |
+| DTLZ1–7 · 5 mục tiêu | OADE-GapSearch đạt IGD trung bình thấp nhất và HV trung bình cao nhất trên cả bảy bài khi so với OADE gốc, GDE3 và NSDE. |
 
-Bảng DTLZ năm mục tiêu lấy từ thí nghiệm trước tích hợp (1.259/1.260 lượt hợp lệ trên tất cả các số mục tiêu). Thí nghiệm dịch chuyển nghiệm ZDT cũng dùng OADE gốc. Khi dịch nghiệm vào bên trong miền tìm kiếm, NSGA-II vượt OADE về IGD trên ZDT1–3.
+Thí nghiệm dịch chuyển nghiệm ZDT dùng OADE gốc. Khi dịch nghiệm vào bên trong miền tìm kiếm, NSGA-II vượt OADE về IGD trên ZDT1–3.
 
 ### ZDT
 
@@ -101,15 +101,31 @@ Trung bình trên 30 seed ghép cặp (301–330), quần thể 100 và trần 2
 
 ### DTLZ1–7 · 5 mục tiêu
 
-| Bài toán | GDE3 IGD ↓ | NSDE IGD ↓ | OADE IGD ↓ | GDE3 HV ↑ | NSDE HV ↑ | OADE HV ↑ |
-|---|---:|---:|---:|---:|---:|---:|
-| DTLZ1 | 40.043 | 42.883 | **1.4346** | 0 | 0 | **0.0050822** |
-| DTLZ2 | 0.7371 | 0.74411 | **0.41012** | 0.044787 | 0.04559 | **0.49976** |
-| DTLZ3 | 422.05 | 445.55 | **55.542** | **0** | **0** | **0** |
-| DTLZ4 | 0.61536 | 0.64136 | **0.35983** | 0.13054 | 0.11588 | **0.68064** |
-| DTLZ5 | 0.32043 | 0.33317 | **0.083825** | 0.0018291 | 0.0016681 | **0.013006** |
-| DTLZ6 | 8.0726 | 8.2547 | **0.21884** | 0 | 0 | **0.011304** |
-| DTLZ7 | 0.65408 | 0.67433 | **0.38548** | 0.27952 | 0.2597 | **1.2236** |
+Các bảng trình bày trung bình trên 30 seed ghép cặp (301–330), quần thể 100 và trần 20.000 lượt đánh giá. Cả 210 lượt chạy OADE-GapSearch chính thức khớp chính xác với bản nghiên cứu về IGD, HV, số lượt đánh giá và trạng thái hợp lệ. [CSV](src/research/gap_coverage_confirm.csv) · [Mã đối chiếu](src/research/verify_gap_five.py)
+
+**IGD ↓**
+
+| Bài toán | GDE3 | NSDE | OADE gốc | OADE-GapSearch |
+|---|---:|---:|---:|---:|
+| DTLZ1 | 40.58122 | 34.68182 | 3.037358 | **0.08618333** |
+| DTLZ2 | 0.7553974 | 0.7416569 | 0.4166571 | **0.2488466** |
+| DTLZ3 | 435.5422 | 443.132 | 64.9378 | **0.266243** |
+| DTLZ4 | 0.6278871 | 0.6422008 | 0.3669837 | **0.2454641** |
+| DTLZ5 | 0.3358866 | 0.3077403 | 0.08572504 | **0.006723278** |
+| DTLZ6 | 8.206306 | 8.175235 | 0.1994313 | **0.006218993** |
+| DTLZ7 | 0.6590614 | 0.6659713 | 0.3879544 | **0.2944816** |
+
+**HV ↑**
+
+| Bài toán | GDE3 | NSDE | OADE gốc | OADE-GapSearch |
+|---|---:|---:|---:|---:|
+| DTLZ1 | 0 | 0 | 0.002720051 | **0.07502357** |
+| DTLZ2 | 0.04182129 | 0.04857443 | 0.4708724 | **1.115098** |
+| DTLZ3 | 0 | 0 | 0 | **1.047323** |
+| DTLZ4 | 0.1267444 | 0.1226923 | 0.6666692 | **1.146361** |
+| DTLZ5 | 0.002091131 | 0.001799371 | 0.01243589 | **0.01530718** |
+| DTLZ6 | 0 | 0 | 0.01167174 | **0.01533835** |
+| DTLZ7 | 0.271233 | 0.2592645 | 1.207963 | **1.833394** |
 
 ## Chỉ mục báo cáo và hướng dẫn tái lập
 

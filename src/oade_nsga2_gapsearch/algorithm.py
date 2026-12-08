@@ -3,6 +3,7 @@ import numpy as np
 from scipy.spatial.distance import cdist
 
 from oade_nsga2 import Individual, OADE_NSGAII
+from .five_objectives import FiveObjectivePolicy
 
 
 def _gap_candidate(x: np.ndarray, mode: str) -> Individual:
@@ -13,7 +14,7 @@ def _gap_candidate(x: np.ndarray, mode: str) -> Individual:
 
 
 class OADEGapSearch(OADE_NSGAII):
-    """Use GapSearch for two or three objectives and standard OADE otherwise."""
+    """Use GapSearch for two, three or five objectives and standard OADE otherwise."""
 
     poll_size = 16
     transfer_size = 24
@@ -21,17 +22,19 @@ class OADEGapSearch(OADE_NSGAII):
 
     def _build_initial_population(self):
         pop = super()._build_initial_population()
-        if self.n_obj not in (2, 3):
+        if self.n_obj not in (2, 3, 5):
             return pop
         self.queue = []
         self.anchor = pop[0]
         self.learned = np.zeros(self.n_var, dtype=bool)
         self.poll_dimension = -1
         self.order = np.random.permutation(self.n_var)
+        if self.n_obj == 5:
+            self.five = FiveObjectivePolicy(self.n_var)
         return pop
 
     def _generate_offspring(self, gen):
-        if self.n_obj not in (2, 3):
+        if self.n_obj not in (2, 3, 5):
             return super()._generate_offspring(gen)
         # Standard operators still supply the remaining population slots.
         dim = self.order[gen % self.n_var]
@@ -53,7 +56,7 @@ class OADEGapSearch(OADE_NSGAII):
             child = _gap_candidate(parent.X, "transfer")
             child.X[self.learned] = self.anchor.X[self.learned]
             self.queue.append(child)
-        if self.n_obj == 3:
+        if self.n_obj in (3, 5):
             self._append_local_gap_candidates()
         elif self.gap_size:
             front = sorted((p for p in self.population if p.rank == 1), key=lambda p: p.F[0])
@@ -87,13 +90,20 @@ class OADEGapSearch(OADE_NSGAII):
             clearance = np.minimum(clearance, np.linalg.norm(midpoints - midpoints[i], axis=1))
 
     def _create_one_child(self, idx, neighbors):
-        if self.n_obj in (2, 3) and self.queue:
-            return self.queue.pop()
-        return super()._create_one_child(idx, neighbors)
+        if self.n_obj in (2, 3, 5) and self.queue:
+            child = self.queue.pop()
+        else:
+            child = super()._create_one_child(idx, neighbors)
+        if self.n_obj == 5:
+            self.five.prepare_child(self, child, idx)
+        return child
 
     def _evaluate_unevaluated(self, offspring):
         super()._evaluate_unevaluated(offspring)
-        if self.n_obj not in (2, 3):
+        if self.n_obj not in (2, 3, 5):
+            return
+        if self.n_obj == 5:
+            self.five.update_poll(self, offspring)
             return
         best = self.anchor
         for child in offspring:
@@ -102,3 +112,9 @@ class OADEGapSearch(OADE_NSGAII):
         if best is not self.anchor:
             self.learned[self.poll_dimension] = True
             self.anchor = best
+
+    def _fill_if_too_small(self, population):
+        population = super()._fill_if_too_small(population)
+        if self.n_obj == 5:
+            return self.five.filter_population(population, self.pop_size)
+        return population

@@ -6,12 +6,12 @@ Bản chốt nằm trong [oade_nsga2](../../src/oade_nsga2/). Lớp `OADE_NSGAII
 
 ## OADE-GapSearch
 
-Bản nâng cấp kế thừa OADE gốc, bổ sung sinh con bằng GapSearch cho hai và ba mục tiêu. Lớp `OADEGapSearch` nằm trong [oade_nsga2_gapsearch](../../src/oade_nsga2_gapsearch/). Chọn [cấu hình OADE_GapSearch](../../config/algorithms/oade_gapsearch.yaml) với runner `local_oade_gapsearch` để ghi nhận thuật toán riêng trong benchmark.
+Bản nâng cấp kế thừa OADE gốc, bổ sung sinh con bằng GapSearch cho hai, ba và năm mục tiêu. Lớp `OADEGapSearch` nằm trong [oade_nsga2_gapsearch](../../src/oade_nsga2_gapsearch/). Chọn [cấu hình OADE_GapSearch](../../config/algorithms/oade_gapsearch.yaml) với runner `local_oade_gapsearch` để ghi nhận thuật toán riêng trong benchmark.
 
 | Thành phần | Cơ chế cố định |
 |:---|:---|
 | Khởi tạo | Uniform theo seed, như benchmark 7 thuật toán cũ |
-| Sinh nghiệm con | Hai và ba mục tiêu dùng GapSearch và dành các vị trí còn lại cho DE/SBX. Từ bốn mục tiêu trở lên, DE/SBX đảm nhiệm toàn bộ các vị trí trước bước OBL định kỳ. Xác suất DE ban đầu là 0,5. |
+| Sinh nghiệm con | Hai, ba và năm mục tiêu dùng GapSearch và dành các vị trí còn lại cho DE/SBX. Với số mục tiêu khác, DE/SBX đảm nhiệm toàn bộ các vị trí trước bước OBL định kỳ. Xác suất DE ban đầu là 0,5. |
 | Cập nhật xác suất | **Success-rate** chuẩn hóa theo số trial từng toán tử |
 | F/CR | Thích nghi; giá trị đầu 0,65 / 0,5 |
 | Thành công của offspring | Không bị trội trong pool cha–con **trước loại trùng**; không dựa vào rank thiếu/stale |
@@ -38,48 +38,62 @@ Ví dụ này chạy theo số thế hệ; để so sánh ở cap objective cố
 
 ### Lưu đồ OADE-GapSearch
 
-Số mục tiêu của bài toán xác định cách sinh con trong suốt lượt chạy. Với hai hoặc ba mục tiêu, GapSearch hoạt động ở mỗi thế hệ. Cả hai nhánh dùng chung cơ chế kiểm tra trì trệ, OBL định kỳ và chọn lọc. [Vòng lặp OADE](../../src/oade_nsga2/algorithm.py) · [Các bước GapSearch](../../src/oade_nsga2_gapsearch/algorithm.py)
+Số mục tiêu của bài toán xác định cách sinh con trong suốt lượt chạy. Với hai, ba hoặc năm mục tiêu, GapSearch hoạt động ở mỗi thế hệ. Các nhánh dùng chung cơ chế kiểm tra trì trệ, OBL định kỳ và chọn lọc. [Vòng lặp OADE](../../src/oade_nsga2/algorithm.py) · [Các bước GapSearch](../../src/oade_nsga2_gapsearch/algorithm.py)
 
 ```mermaid
 flowchart TD
     init(["Khởi tạo uniform theo seed, đánh giá và xếp hạng quần thể"]) --> setup{"Số mục tiêu?"}
-    setup -->|Hai hoặc ba| anchor["Chọn cá thể đầu làm neo, đặt tập biến đã học rỗng và xáo thứ tự biến một lần"]
-    setup -->|Từ bốn trở lên| loop
+    setup -->|2, 3 hoặc 5| anchor["Chọn cá thể đầu làm neo, đặt tập biến đã học rỗng và xáo thứ tự biến một lần"]
+    setup -->|Số khác| loop
     anchor --> loop{"Còn thế hệ cần chạy?"}
     loop -->|Không| result(["Trả về giá trị mục tiêu của quần thể cuối"])
     loop -->|Có| stalled{"Đủ 20 thế hệ trì trệ và đa dạng đã suy giảm?"}
     stalled -->|Có| restart["Giữ ít nhất 80% cá thể ưu tú, sinh lại phần còn lại bằng OBL hoặc nhiễu Gauss"]
     restart --> mode
     stalled -->|Không| mode{"Số mục tiêu?"}
-    mode -->|Hai hoặc ba| poll["GapSearch · Chọn biến kế tiếp theo thứ tự tuần hoàn. Tạo 16 nghiệm thăm dò bằng cách chỉ đổi biến đó ở nghiệm neo"]
+    mode -->|2, 3 hoặc 5| poll["GapSearch · Chọn biến kế tiếp theo thứ tự tuần hoàn. Tạo 16 nghiệm thăm dò bằng cách chỉ đổi biến đó ở nghiệm neo"]
     poll --> transfer["Tạo 24 nghiệm từ cha chọn ngẫu nhiên. Chép các tọa độ đã học từ neo sang từng nghiệm"]
     transfer --> dimensions{"Cách chọn cặp nghiệm hạng 1?"}
     dimensions -->|Hai mục tiêu| adjacent["Sắp theo mục tiêu thứ nhất, lấy tối đa 18 cặp kề nhau có khoảng cách chuẩn hóa lớn nhất"]
-    dimensions -->|Ba mục tiêu| nearest["Chuẩn hóa ba mục tiêu, nối mỗi nghiệm với tối đa ba láng giềng gần nhất và loại cạnh trùng"]
+    dimensions -->|3 hoặc 5 mục tiêu| nearest["Chuẩn hóa từng mục tiêu, nối mỗi nghiệm với tối đa ba láng giềng gần nhất và loại cạnh trùng"]
     nearest --> sparse["Chọn tối đa 18 cạnh có trung điểm xa cả front và các trung điểm đã chọn"]
     adjacent --> interpolate["Sinh con tại trung điểm của hai cha trong không gian biến quyết định"]
     sparse --> interpolate
     interpolate --> fill["Dùng DE/SBX cho các vị trí còn lại"]
-    mode -->|Từ bốn trở lên| standard["OADE · Chọn DE hoặc SBX theo xác suất DE cho từng vị trí sinh con"]
-    fill --> periodic
+    mode -->|Số khác| standard["OADE · Chọn DE hoặc SBX theo xác suất DE cho từng vị trí sinh con"]
+    fill -->|2 hoặc 3| periodic
+    fill -->|5| repair["Lấy mẫu lại các biến chưa học ở một nửa vị trí chuyển. Sửa tọa độ tác động riêng khi chưa phát hiện chuẩn bất biến"]
+    repair --> periodic
     standard --> periodic{"Chỉ số thế hệ là 0, 10, 20, …?"}
     periodic -->|Có| obl["Sinh, đánh giá và bổ sung nghiệm đối lập"]
     periodic -->|Không| evaluate
     obl --> evaluate["Đánh giá các nghiệm con chưa có giá trị mục tiêu"]
-    evaluate --> check{"Hai hoặc ba mục tiêu?"}
-    check -->|Có| improve{"Khi duyệt các nghiệm thăm dò, có nghiệm trội hơn neo tạm thời?"}
+    evaluate --> check{"Số mục tiêu?"}
+    check -->|2 hoặc 3| improve{"Khi duyệt các nghiệm thăm dò, có nghiệm trội hơn neo tạm thời?"}
     improve -->|Có| update["Nhận neo mới sau lượt duyệt và đánh dấu biến vừa thăm dò là đã học"]
     improve -->|Không| pool
     update --> pool
-    check -->|Không| pool["Gộp cha và con, lưu tập gốc để xét thành công của DE/SBX"]
-    pool --> select["Loại trùng, bổ sung nếu thiếu, chọn quần thể theo hạng Pareto và khoảng cách chen chúc"]
+    check -->|5| norms["Cập nhật neo theo L1 và L2. Ghi nhận chuẩn bất biến và tọa độ tác động riêng"]
+    norms --> pool
+    check -->|Số khác| pool["Gộp cha và con, lưu tập gốc để xét thành công của DE/SBX"]
+    pool --> dedup["Loại trùng và bổ sung nếu thiếu"]
+    dedup -->|5 mục tiêu| gate{"Có chuẩn bất biến?"}
+    gate -->|Có| radial["Ưu tiên ứng viên gần bán kính tốt nhất, giữ ít nhất N ứng viên"]
+    gate -->|Không| isolated{"Có tọa độ tác động riêng và front hạng 1 vượt N?"}
+    isolated -->|Có| hv["Giữ cực trị và chọn tiếp theo mức tăng HV ước lượng trên 512 hướng Sobol"]
+    isolated -->|Không| select
+    hv --> select
+    radial --> select
+    dedup -->|Số khác| select["Chọn lọc theo hạng Pareto và khoảng cách chen chúc"]
     select --> adapt["Dùng tập gốc để cập nhật xác suất DE và trung bình F, CR. Ghi lịch sử thế hệ"]
     adapt --> loop
 ```
 
-**Sinh con với quần thể 100.** Trong 16 nghiệm thăm dò, 8 giá trị của biến được lấy mẫu trải trên toàn miền, 6 giá trị ở quanh neo và 2 giá trị ở hai biên. Với hai mục tiêu, GapSearch sắp các nghiệm hạng 1 theo mục tiêu thứ nhất, chuẩn hóa chênh lệch theo khoảng biến thiên của từng mục tiêu rồi xếp các cặp kề nhau theo khoảng cách Euclid. Với ba mục tiêu, thuật toán xét các cạnh láng giềng trong không gian mục tiêu chuẩn hóa. Mỗi lần chọn cạnh có trung điểm cách xa nhất tập gồm front hiện tại và các trung điểm đã chọn. Khi khoảng cách lớn nhất còn lại không quá 10⁻¹², bước chọn cạnh dừng. Nếu có đủ 18 cặp, 42 vị trí còn lại dùng DE/SBX. OBL bổ sung nghiệm ngoài 100 vị trí này. Mọi lượt đánh giá, kể cả khi restart, đều tính vào ngân sách chung.
+**Sinh con với quần thể 100.** Trong 16 nghiệm thăm dò, 8 giá trị của biến được lấy mẫu trải trên toàn miền, 6 giá trị ở quanh neo và 2 giá trị ở hai biên. Với hai mục tiêu, GapSearch sắp các nghiệm hạng 1 theo mục tiêu thứ nhất, chuẩn hóa chênh lệch theo khoảng biến thiên của từng mục tiêu rồi xếp các cặp kề nhau theo khoảng cách Euclid. Với ba hoặc năm mục tiêu, thuật toán xét các cạnh láng giềng trong không gian mục tiêu chuẩn hóa. Mỗi lần chọn cạnh có trung điểm cách xa nhất tập gồm front hiện tại và các trung điểm đã chọn. Khi khoảng cách lớn nhất còn lại không quá 10⁻¹², bước chọn cạnh dừng. Nếu có đủ 18 cặp, 42 vị trí còn lại dùng DE/SBX. OBL bổ sung nghiệm ngoài 100 vị trí này. Mọi lượt đánh giá, kể cả khi restart, đều tính vào ngân sách chung.
 
-**Cập nhật neo.** Sau khi đánh giá, thuật toán bắt đầu với neo hiện tại và duyệt riêng các nghiệm thăm dò. Một nghiệm thay neo tạm thời khi mọi giá trị mục tiêu đều nhỏ hơn hoặc bằng giá trị ở neo tạm thời và ít nhất một giá trị nhỏ hơn. Nếu neo đã đổi sau lượt duyệt, thuật toán lưu neo mới và đánh dấu biến vừa xét. Bước chuyển tọa độ bắt đầu dùng thông tin này từ thế hệ kế tiếp. Cả ba nhóm con GapSearch đều tham gia chọn lọc; việc học xác suất DE/SBX và tham số F, CR sử dụng các nghiệm có nhãn toán tử tương ứng.
+**Cập nhật neo khi có hai hoặc ba mục tiêu.** Sau khi đánh giá, thuật toán bắt đầu với neo hiện tại và duyệt riêng các nghiệm thăm dò. Một nghiệm thay neo tạm thời khi mọi giá trị mục tiêu đều nhỏ hơn hoặc bằng giá trị ở neo tạm thời và ít nhất một giá trị nhỏ hơn. Nếu neo đã đổi sau lượt duyệt, thuật toán lưu neo mới và đánh dấu biến vừa xét. Bước chuyển tọa độ bắt đầu dùng thông tin này từ thế hệ kế tiếp. Cả ba nhóm con GapSearch đều tham gia chọn lọc; việc học xác suất DE/SBX và tham số F, CR sử dụng các nghiệm có nhãn toán tử tương ứng.
+
+**Nhánh năm mục tiêu.** Bước thăm dò cập nhật neo khi một ứng viên cải thiện đồng thời hai chuẩn L1 và L2 so với neo cũ. Nếu các hướng mục tiêu biến đổi nhưng một chuẩn gần như bất biến khi thăm dò, bước chọn lọc giữ các ứng viên trong khoảng 3% của bán kính tốt nhất và mở rộng đủ N ứng viên nếu cần. Khi chưa phát hiện chuẩn bất biến, tọa độ chỉ ảnh hưởng một mục tiêu có thể được sửa ở khoảng ba phần tư vị trí con ngoài nhóm thăm dò. Nếu front hạng 1 còn vượt N, thuật toán giữ cực trị từng mục tiêu rồi chọn theo độ tăng HV trên 512 hướng trong không gian mục tiêu chuẩn hóa. Bước tính chuẩn phụ thuộc gốc tọa độ và đơn vị mục tiêu. [Mã nhánh năm mục tiêu](../../src/oade_nsga2_gapsearch/five_objectives.py)
 
 ## Bản nghiên cứu — giữ các tùy chọn và instrumentation
 

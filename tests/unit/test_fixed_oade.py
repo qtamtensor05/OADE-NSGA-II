@@ -40,11 +40,17 @@ class FixedOADETests(unittest.TestCase):
         from research.gap_dtlz_many import LocalGapSearch
         from shared.evaluation import BudgetedProblem
 
-        for name in ("zdt3", "zdt4", "zdt6", "dtlz2"):
-            problem = get_problem(name, n_obj=3, n_var=12) if name == "dtlz2" else get_problem(name)
-            reference = LocalGapSearch if problem.n_obj == 3 else GapSearch
+        from research.gap_coverage import DirectionalSurvival
+        cases = [(get_problem(name), GapSearch) for name in ("zdt3", "zdt4", "zdt6")]
+        cases.extend([
+            (get_problem("dtlz2", n_obj=3, n_var=12), LocalGapSearch),
+            (get_problem("dtlz6", n_obj=5, n_var=14), DirectionalSurvival),
+            (get_problem("dtlz7", n_obj=5, n_var=24), DirectionalSurvival),
+            (get_problem("dtlz2", n_obj=4, n_var=13), OADE_NSGAII),
+        ])
+        for problem, reference in cases:
             for size in (20, 100):
-                with self.subTest(problem=name, size=size):
+                with self.subTest(problem=problem.name(), objectives=problem.n_obj, size=size):
                     results = []
                     for solver_type in (reference, OADEGapSearch):
                         counted = BudgetedProblem(problem, 3000)

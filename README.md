@@ -4,7 +4,7 @@
 
 OADE-NSGA-II is a multi-objective optimizer that combines differential evolution and simulated binary crossover with NSGA-II survival. A Python implementation and optional Rust acceleration are available.
 
-The original **OADE-NSGA-II** is preserved in [oade_nsga2](src/oade_nsga2/) and runs with [its baseline configuration](config/algorithms/oade_nsga2.yaml). **OADE-GapSearch** is a separate algorithm derived from OADE, with [its own package](src/oade_nsga2_gapsearch/) and [benchmark configuration](config/algorithms/oade_gapsearch.yaml). It adds GapSearch for two and three objectives and uses the original operators for four or more. The five-objective extension remains in [research](src/research/gap_dtlz_many_report.md).
+The original **OADE-NSGA-II** is preserved in [oade_nsga2](src/oade_nsga2/) and runs with [its baseline configuration](config/algorithms/oade_nsga2.yaml). **OADE-GapSearch** is a separate algorithm derived from OADE, with [its own package](src/oade_nsga2_gapsearch/) and [benchmark configuration](config/algorithms/oade_gapsearch.yaml). It uses GapSearch for two, three and five objectives, and the original operators for other objective counts. The five-objective branch combines coordinate repair with directional survivor selection.
 
 ## Benchmark results
 
@@ -15,9 +15,9 @@ All runs used a budget of 20,000 objective evaluations. Lower inverted generatio
 | ZDT · 2 objectives | OADE-GapSearch had the lowest mean IGD and highest mean HV on all five tested problems against NSGA-II and pre-integration OADE. |
 | DTLZ1–7 · 2 objectives | OADE-GapSearch had the lowest mean IGD on all seven problems and the highest mean HV on six. NSDE had the highest mean HV on DTLZ4. |
 | DTLZ1–7 · 3 objectives | GapSearch led in mean HV on all seven problems. Against standard OADE, paired tests favored GapSearch on six problems for HV and four for IGD. |
-| DTLZ1–7 · 5 objectives | OADE achieved significantly lower IGD than both baselines on all seven problems and higher HV on five. The other two HV comparisons per baseline were inconclusive. |
+| DTLZ1–7 · 5 objectives | OADE-GapSearch achieved the lowest mean IGD and highest mean HV against original OADE, GDE3 and NSDE on all seven problems. |
 
-The five-objective DTLZ table comes from the earlier study (1,259/1,260 valid runs across all objective counts). The shifted-ZDT experiment also used pre-integration OADE. Moving the optimum into the interior reversed the IGD ranking against NSGA-II on ZDT1–3.
+The shifted-ZDT experiment used original OADE. Moving the optimum into the interior reversed the IGD ranking against NSGA-II on ZDT1–3.
 
 ### ZDT
 
@@ -101,15 +101,31 @@ Means over 30 paired seeds (301–330), population 100 and a 20,000-evaluation c
 
 ### DTLZ1–7 · 5 objectives
 
-| Problem | GDE3 IGD ↓ | NSDE IGD ↓ | OADE IGD ↓ | GDE3 HV ↑ | NSDE HV ↑ | OADE HV ↑ |
-|---|---:|---:|---:|---:|---:|---:|
-| DTLZ1 | 40.043 | 42.883 | **1.4346** | 0 | 0 | **0.0050822** |
-| DTLZ2 | 0.7371 | 0.74411 | **0.41012** | 0.044787 | 0.04559 | **0.49976** |
-| DTLZ3 | 422.05 | 445.55 | **55.542** | **0** | **0** | **0** |
-| DTLZ4 | 0.61536 | 0.64136 | **0.35983** | 0.13054 | 0.11588 | **0.68064** |
-| DTLZ5 | 0.32043 | 0.33317 | **0.083825** | 0.0018291 | 0.0016681 | **0.013006** |
-| DTLZ6 | 8.0726 | 8.2547 | **0.21884** | 0 | 0 | **0.011304** |
-| DTLZ7 | 0.65408 | 0.67433 | **0.38548** | 0.27952 | 0.2597 | **1.2236** |
+Means over 30 paired seeds (301–330), population 100 and a cap of 20,000 evaluations. All 210 official OADE-GapSearch runs matched the research results exactly for IGD, HV, evaluation count and validation status. [CSV](src/research/gap_coverage_confirm.csv) · [Replay](src/research/verify_gap_five.py)
+
+**IGD ↓**
+
+| Problem | GDE3 | NSDE | Original OADE | OADE-GapSearch |
+|---|---:|---:|---:|---:|
+| DTLZ1 | 40.58122 | 34.68182 | 3.037358 | **0.08618333** |
+| DTLZ2 | 0.7553974 | 0.7416569 | 0.4166571 | **0.2488466** |
+| DTLZ3 | 435.5422 | 443.132 | 64.9378 | **0.266243** |
+| DTLZ4 | 0.6278871 | 0.6422008 | 0.3669837 | **0.2454641** |
+| DTLZ5 | 0.3358866 | 0.3077403 | 0.08572504 | **0.006723278** |
+| DTLZ6 | 8.206306 | 8.175235 | 0.1994313 | **0.006218993** |
+| DTLZ7 | 0.6590614 | 0.6659713 | 0.3879544 | **0.2944816** |
+
+**HV ↑**
+
+| Problem | GDE3 | NSDE | Original OADE | OADE-GapSearch |
+|---|---:|---:|---:|---:|
+| DTLZ1 | 0 | 0 | 0.002720051 | **0.07502357** |
+| DTLZ2 | 0.04182129 | 0.04857443 | 0.4708724 | **1.115098** |
+| DTLZ3 | 0 | 0 | 0 | **1.047323** |
+| DTLZ4 | 0.1267444 | 0.1226923 | 0.6666692 | **1.146361** |
+| DTLZ5 | 0.002091131 | 0.001799371 | 0.01243589 | **0.01530718** |
+| DTLZ6 | 0 | 0 | 0.01167174 | **0.01533835** |
+| DTLZ7 | 0.271233 | 0.2592645 | 1.207963 | **1.833394** |
 
 ## Reports and reproducibility
 

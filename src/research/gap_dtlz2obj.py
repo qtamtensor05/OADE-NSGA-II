@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RESULT = Path(__file__).with_name("gap_dtlz2obj.csv")
 
 
-def trial(task, *, objectives=2, candidate_class=None):
+def trial(task, *, objectives=2, candidate_class=None, return_front=False):
     name, seed, method = task
     problem = get_problem(name, n_obj=objectives, n_var=DIMENSIONS[name] + objectives - 2)
     initial = make_initial_population(problem, 100, seed)
@@ -51,9 +51,10 @@ def trial(task, *, objectives=2, candidate_class=None):
     assert 100 <= used <= 20000 and np.allclose(problem.evaluate(x), f)
     validation = validate_result(x, f, problem)
     ref = reference_front(problem, {"name": name})
-    return dict(problem=name, seed=seed, method=method, evaluations=used, status=validation.status,
+    row = dict(problem=name, seed=seed, method=method, evaluations=used, status=validation.status,
                 igd=IGD(ref)(f) if validation.valid else None,
                 hv=HV(ref_point=ref.max(axis=0) + .1)(f) if validation.valid else None)
+    return (row, x, f, ref) if return_front else row
 
 
 if __name__ == "__main__":
