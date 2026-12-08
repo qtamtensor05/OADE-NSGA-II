@@ -1,8 +1,16 @@
 # Baseline identity and implementation registry
 
-## Current comparison set — 19 November 2026
+## Baselines in the ZDT and DTLZ comparison pages
 
-The active [six-solver protocol](zdt_six_fixed_oade.md) uses OADE_NSGAII, NSGA2, DNSGA2, CGDE_NSGAII, **GDE3** and **NSDE**. CE_MOEA, RNSGA2 and NSGAII_SDR_OLS are removed from this active suite; their implementations and the older seven-solver results remain legacy evidence only. The new suite is a fresh 900-run design with 50 global-Holm endpoints; 900 runs are complete, 899 valid; global Holm: 44/50 favor OADE, 6 nonsignificant. See the [audited report](../reports/zdt_six_fixed_oade_report.md).
+| Algorithm | Benchmark and implementation | Method paper |
+|---|---|---|
+| NSGA-II | ZDT. Binary tournament, SBX and polynomial mutation with rank/crowding survival. [pymoo documentation](https://pymoo.org/algorithms/moo/nsga2.html) · [Configuration](../../config/algorithms/nsga2.yaml) | [Deb, Pratap, Agarwal and Meyarivan (2002), A fast and elitist multiobjective genetic algorithm: NSGA-II](https://doi.org/10.1109/4235.996017) |
+| GDE3 | DTLZ. DE parent–trial competition followed by population truncation. [pymoo documentation](https://pymoo.org/algorithms/moo/gde3.html) · [Configuration](../../config/algorithms/gde3.yaml) | [Kukkonen and Lampinen (2005), GDE3: The third Evolution Step of Generalized Differential Evolution](https://www.egr.msu.edu/~kdeb/papers/k2005013.pdf) |
+| NSDE | DTLZ. DE variation with nondominated sorting and crowding survival. [pymoo documentation](https://pymoo.org/algorithms/moo/nsde.html) · [Configuration](../../config/algorithms/nsde.yaml) | [Iorio and Li (2004), Solving Rotated Multi-objective Optimization Problems Using Differential Evolution](https://doi.org/10.1007/978-3-540-30549-1_74) |
+
+## Historical six-solver comparison — 19 November 2026
+
+The historical [six-solver protocol](zdt_six_fixed_oade.md) uses OADE_NSGAII, NSGA2, DNSGA2, CGDE_NSGAII, **GDE3** and **NSDE**. CE_MOEA, RNSGA2 and NSGAII_SDR_OLS are removed from this active suite; their implementations and the older seven-solver results remain legacy evidence only. The new suite is a fresh 900-run design with 50 global-Holm endpoints; 900 runs are complete, 899 valid; global Holm: 44/50 favor OADE, 6 nonsignificant. See the [audited report](../reports/zdt_six_fixed_oade_report.md).
 
 | ID | Library implementation | Role and settings |
 |---|---|---|
@@ -20,8 +28,8 @@ The completed evaluation of these corrected baselines and fixed OADE is document
 | CSV ID | Defensible name | Owning implementation and configuration | Source and interpretation boundary |
 |---|---|---|---|
 | NSGA2 | NSGA-II | pymoo.algorithms.moo.nsga2.NSGA2; config/algorithms/nsga2.yaml | Deb et al. (2002), doi:10.1109/4235.996017; pymoo implementation, common uniform warm start |
-| DNSGA2 | Dynamic NSGA-II (D-NSGA-II) | pymoo.algorithms.moo.dnsga2.DNSGA2; config/algorithms/dnsga2.yaml | [pymoo documentation](https://pymoo.org/algorithms/moo/dnsga2.html). Tested here on static functions; change-detection evaluations count against the budget. This is not a direction-based algorithm or evidence about dynamic optimization performance. |
-| RNSGA2 | Reference point NSGA-II | pymoo.algorithms.moo.rnsga2.RNSGA2; config/algorithms/rnsga2.yaml | [pymoo documentation](https://pymoo.org/algorithms/moo/rnsga2.html). Aspiration points are derived from initial objective values, not the true PF. Whole-front IGD/HV also measure a different goal from preference-region coverage. |
+| DNSGA2 | Dynamic NSGA-II (D-NSGA-II) | pymoo.algorithms.moo.dnsga2.DNSGA2; config/algorithms/dnsga2.yaml | [pymoo documentation](https://pymoo.org/algorithms/moo/dnsga2.html). [Deb, Rao and Karthik (2007)](https://doi.org/10.1007/978-3-540-70928-2_60). Tested here on static functions; change-detection evaluations count against the budget. This is not a direction-based algorithm or evidence about dynamic optimization performance. |
+| RNSGA2 | Reference point NSGA-II | pymoo.algorithms.moo.rnsga2.RNSGA2; config/algorithms/rnsga2.yaml | [pymoo documentation](https://pymoo.org/algorithms/moo/rnsga2.html). [Deb and Sundar (2006)](https://doi.org/10.1145/1143997.1144112). Aspiration points are derived from initial objective values, not the true PF. Whole-front IGD/HV also measure a different goal from preference-region coverage. |
 | CGDE_NSGAII | Cross-Generation DE–NSGA-II, paper-based reconstruction | src/cgde_nsga2; config/algorithms/cgde_nsga2.yaml | [Qiu, Xu and Tan, CEC 2014](https://www.cmap.polytechnique.fr/~nikolaus.hansen/proceedings/2014/WCCI/CEC-2014/PROGRAM/E-14533.pdf). NCG/PCG, subrank neighborhoods, inherited individual F, stochastic CR. Unspecified CR range/bootstrap/ties documented separately. Not Competitive & Guided DE. |
 | NSGAII_SDR_OLS | NSGA-II/SDR-OLS, uncapped local reconstruction | src/nsga2_sdr_ols; config/algorithms/nsga2_sdr_ols.yaml | [Zhang, Wang and Wang (2023)](https://doi.org/10.3390/math11081911). Opposition and local search. Full local neighborhood and merged mating pool; final FE stopping and inconsistent Algorithm 4 require documented interpretation. Not certified author-code reproduction. |
 | CE_MOEA | Continuous Encoding MOEA, continuous-search adaptation on ZDT | src/ce_moea.CEMOEA; config/algorithms/ce_moea.yaml | [Sun et al., v2](https://arxiv.org/html/2006.03996v2), Algorithms 3–4. PM exponent corrected to printed eta. Graph mode defaults to printed cosine; ZDT does not use graph encoding/objectives. Not Cross-Entropy MOEA. |

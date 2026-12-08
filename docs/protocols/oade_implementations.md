@@ -4,6 +4,8 @@
 
 Bản chốt nằm trong [oade_nsga2](../../src/oade_nsga2/). Lớp `OADE_NSGAII` dùng DE/SBX cho mọi số mục tiêu. Chọn [cấu hình OADE_NSGAII](../../config/algorithms/oade_nsga2.yaml) với runner `local_oade` để tái lập đối chứng.
 
+Trong mỗi thế hệ, bản gốc chọn DE hoặc SBX cho từng nghiệm con. DE dùng lân cận năm cá thể. Xác suất chọn DE được điều chỉnh theo tỷ lệ thành công của từng toán tử, còn F và CR học từ các con DE không bị trội trong tập cha–con trước khi loại trùng. OBL định kỳ và restart thích nghi cùng dùng ngân sách đánh giá. Sau khi loại trùng, thuật toán chọn quần thể kế tiếp theo hạng Pareto và khoảng cách chen chúc. [Vòng lặp OADE gốc](../../src/oade_nsga2/algorithm.py) · [Tham số cố định](../../src/oade_nsga2/configuration.py)
+
 ## OADE-GapSearch
 
 Bản nâng cấp kế thừa OADE gốc, bổ sung sinh con bằng GapSearch cho hai, ba và năm mục tiêu. Lớp `OADEGapSearch` nằm trong [oade_nsga2_gapsearch](../../src/oade_nsga2_gapsearch/). Chọn [cấu hình OADE_GapSearch](../../config/algorithms/oade_gapsearch.yaml) với runner `local_oade_gapsearch` để ghi nhận thuật toán riêng trong benchmark.
