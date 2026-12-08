@@ -19,13 +19,13 @@ class FixedOADETests(unittest.TestCase):
                 'stagnation_patience','stagnation_tolerance','diversity_threshold','restart_elite_ratio')}
         params.update(restart_mode='adaptive',probability_update_mode='success_rate',enable_restart=True,
                       enable_obl=True,enable_fcr_adaptation=True,enable_probability_adaptation=True,enable_neighborhood=True)
-        for name in ('zdt1','zdt4','zdt6'):
+        for objectives in (2, 3, 4, 5):
             for seed in (42,43):
-                with self.subTest(problem=name,seed=seed):
-                    problem=get_problem(name,n_var=10)
+                with self.subTest(objectives=objectives,seed=seed):
+                    problem=get_problem("dtlz2", n_obj=objectives, n_var=10)
                     initial=make_initial_population(problem,20,seed)
                     def recorder():
-                        front=problem.pareto_front()
+                        front=np.eye(objectives)
                         return ConvergenceRecorder(520,IGD(front),HV(ref_point=np.max(front,axis=0)+.1))
                     fixed=run(AlgorithmSpec('OADE','local_oade',{}),problem,20,520,initial,seed,recorder())
                     experimental=research_run(AlgorithmSpec('OADE','local_oade_research',params),problem,20,520,initial,seed,recorder())
@@ -33,6 +33,27 @@ class FixedOADETests(unittest.TestCase):
                     np.testing.assert_array_equal(fixed.f,experimental.f)
                     self.assertEqual(fixed.n_eval,experimental.n_eval)
                     self.assertEqual(fixed.convergence,experimental.convergence)
+
+    def test_active_gapsearch_branches_match_population_and_history(self):
+        from oade_nsga2_gapsearch import OADEGapSearch
+        from research.coordinate_search import GapSearch
+        from research.gap_dtlz_many import LocalGapSearch
+        from shared.evaluation import BudgetedProblem
+
+        for name in ("zdt3", "zdt4", "zdt6", "dtlz2"):
+            problem = get_problem(name, n_obj=3, n_var=12) if name == "dtlz2" else get_problem(name)
+            reference = LocalGapSearch if problem.n_obj == 3 else GapSearch
+            for size in (20, 100):
+                with self.subTest(problem=name, size=size):
+                    results = []
+                    for solver_type in (reference, OADEGapSearch):
+                        counted = BudgetedProblem(problem, 3000)
+                        solver = solver_type(ProblemWrapper(counted), size, 15, seed=302)
+                        solver.run()
+                        results.append((np.array([p.X for p in solver.population]),
+                                        np.array(solver.history), counted.n_eval))
+                    for actual, expected in zip(*results):
+                        np.testing.assert_array_equal(actual, expected)
 
     def test_no_mechanism_switches_and_constant_configuration(self):
         s=OADE_NSGAII(ProblemWrapper(get_problem('zdt1',n_var=10)))

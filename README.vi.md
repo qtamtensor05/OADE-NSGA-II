@@ -4,66 +4,100 @@
 
 OADE-NSGA-II là thuật toán tối ưu đa mục tiêu kết hợp tiến hóa vi phân và lai ghép nhị phân mô phỏng với cơ chế chọn lọc của NSGA-II. Dự án có bản Python và tùy chọn tăng tốc bằng Rust.
 
+**OADE-NSGA-II gốc** được chốt tại [oade_nsga2](src/oade_nsga2/) và dùng [cấu hình đối chứng](config/algorithms/oade_nsga2.yaml). **OADE-GapSearch** là thuật toán nâng cấp từ OADE, có [package riêng](src/oade_nsga2_gapsearch/) và [cấu hình benchmark riêng](config/algorithms/oade_gapsearch.yaml). Thuật toán này dùng GapSearch cho hai và ba mục tiêu, dùng các toán tử OADE gốc từ bốn mục tiêu trở lên. Biến thể GapSearch năm mục tiêu nằm trong [research](src/research/gap_dtlz_many_report.md).
+
 ## Kết quả thực nghiệm
 
 Mỗi lần chạy có ngân sách 20.000 lượt đánh giá hàm mục tiêu. IGD đo khoảng cách từ mặt Pareto tham chiếu đến tập nghiệm và càng thấp càng tốt. HV đo siêu thể tích mà tập nghiệm chi phối và càng cao càng tốt.
 
 | Bộ bài toán | Kết quả |
 |---|---|
-| ZDT · 2 mục tiêu | OADE đạt IGD trung bình thấp nhất và HV trung bình cao nhất trên ZDT1, ZDT2, ZDT3 và ZDT6. NSGA-II dẫn đầu trên ZDT4. Khi so với năm thuật toán đối chứng, 44/50 phép so sánh nghiêng về OADE có ý nghĩa thống kê sau hiệu chỉnh Holm. Sáu phép còn lại chưa cho thấy khác biệt rõ rệt (899/900 lần chạy hợp lệ). |
-| DTLZ1–7 · 2 mục tiêu | Xét riêng từng đối thủ GDE3 và NSDE, mỗi đối thủ đạt HV cao hơn OADE có ý nghĩa thống kê trên bốn trong bảy bài toán. OADE đạt HV cao hơn mỗi đối thủ trên một bài. |
-| DTLZ1–7 · 3 mục tiêu | So với từng đối thủ, OADE đạt IGD tốt hơn trên hai bài và kém hơn trên ba bài. Với HV, năm trong bảy bài chưa cho thấy khác biệt có ý nghĩa thống kê với từng đối thủ. |
+| ZDT · 2 mục tiêu | OADE-GapSearch đạt IGD trung bình thấp nhất và HV trung bình cao nhất trên cả năm bài đã thử khi so với NSGA-II và OADE gốc. |
+| DTLZ1–7 · 2 mục tiêu | OADE-GapSearch đạt IGD trung bình thấp nhất trên cả bảy bài và HV trung bình cao nhất trên sáu bài. NSDE dẫn đầu về HV trung bình trên DTLZ4. |
+| DTLZ1–7 · 3 mục tiêu | GapSearch đạt HV trung bình cao nhất trên cả bảy bài. So với OADE gốc, kiểm định ghép cặp nghiêng về GapSearch trên sáu bài về HV và bốn bài về IGD. |
 | DTLZ1–7 · 5 mục tiêu | OADE đạt IGD thấp hơn cả GDE3 và NSDE có ý nghĩa thống kê trên cả bảy bài, đồng thời đạt HV cao hơn trên năm bài. Hai bài còn lại chưa cho thấy khác biệt có ý nghĩa thống kê về HV với từng đối thủ. |
 
-Thí nghiệm DTLZ có 1.259/1.260 lần chạy hợp lệ. Trên ZDT, lợi thế phụ thuộc vào vị trí nghiệm tối ưu. Khi dịch nghiệm vào bên trong miền tìm kiếm, NSGA-II vượt OADE về IGD trên ZDT1–3.
+Bảng DTLZ năm mục tiêu lấy từ thí nghiệm trước tích hợp (1.259/1.260 lượt hợp lệ trên tất cả các số mục tiêu). Thí nghiệm dịch chuyển nghiệm ZDT cũng dùng OADE gốc. Khi dịch nghiệm vào bên trong miền tìm kiếm, NSGA-II vượt OADE về IGD trên ZDT1–3.
 
 ### ZDT
 
-Trung bình trên các lần chạy hợp lệ. Giá trị tốt nhất trên mỗi dòng được in đậm.
+Các bảng trình bày giá trị trung bình trên 30 seed ghép cặp (301–330), quần thể 100 và trần 20.000 lượt đánh giá mỗi lần chạy. OADE-GapSearch tái lập chính xác IGD, HV và số lượt đánh giá của cả 150 lượt chạy GapSearch đã lưu. [ZDT1–3](src/research/gap_zdt123.csv) · [ZDT4, ZDT6](src/research/coordinate_confirm.csv)
 
 **IGD ↓**
 
-| Bài toán | NSGA-II | D-NSGA-II | CGDE-NSGA-II | GDE3 | NSDE | OADE-NSGA-II |
-|---|---:|---:|---:|---:|---:|---:|
-| ZDT1 | 5.175e-3 | 5.633e-3 | 5.202e-3 | 4.961e-3 | 4.872e-3 | **4.47e-3** |
-| ZDT2 | 5.405e-3 | 5.881e-3 | 5.539e-3 | 8.597e-2 | 1.665e-1 | **4.71e-3** |
-| ZDT3 | 7.191e-3 | 5.568e-3 | 6.126e-3 | 5.349e-3 | 5.186e-3 | **4.998e-3** |
-| ZDT4 | **9.953e-3** | 1.997e-2 | 2.32e0 | 8.542e0 | 6.938e0 | 3.979e-2 |
-| ZDT6 | 1.637e-2 | 2.259e-2 | 4.828e-3 | 1.154e-2 | 2.588e-2 | **3.881e-3** |
+| Bài toán | NSGA-II | OADE gốc | OADE-GapSearch |
+|---|---:|---:|---:|
+| ZDT1 | 0.0051747 | 0.0045372 | **0.0042292** |
+| ZDT2 | 0.0053092 | 0.0048136 | **0.0046573** |
+| ZDT3 | 0.0055486 | 0.0053806 | **0.0050030** |
+| ZDT4 | 0.0240074 | 0.0142259 | **0.0041649** |
+| ZDT6 | 0.0157107 | 0.0039244 | **0.0034392** |
 
 **HV ↑**
 
-| Bài toán | NSGA-II | D-NSGA-II | CGDE-NSGA-II | GDE3 | NSDE | OADE-NSGA-II |
-|---|---:|---:|---:|---:|---:|---:|
-| ZDT1 | 8.681e-1 | 8.671e-1 | 8.699e-1 | 8.686e-1 | 8.689e-1 | **8.708e-1** |
-| ZDT2 | 5.341e-1 | 5.327e-1 | 5.365e-1 | 4.78e-1 | 4.218e-1 | **5.377e-1** |
-| ZDT3 | 1.047e0 | 1.047e0 | 1.051e0 | 1.048e0 | 1.048e0 | **1.051e0** |
-| ZDT4 | **8.594e-1** | 8.467e-1 | 1.647e-2 | 0 | 0 | 8.139e-1 |
-| ZDT6 | 4.179e-1 | 4.089e-1 | 4.379e-1 | 4.249e-1 | 4.175e-1 | **4.381e-1** |
+| Bài toán | NSGA-II | OADE gốc | OADE-GapSearch |
+|---|---:|---:|---:|
+| ZDT1 | 0.8681924 | 0.8708826 | **0.8712954** |
+| ZDT2 | 0.5342883 | 0.5376612 | **0.5380459** |
+| ZDT3 | 1.3256677 | 1.3288226 | **1.3290390** |
+| ZDT4 | 0.8404367 | 0.8529244 | **0.8712879** |
+| ZDT6 | 0.4832952 | 0.5026359 | **0.5040961** |
 
 ### DTLZ1–7 · 2 mục tiêu
 
-| Bài toán | GDE3 IGD ↓ | NSDE IGD ↓ | OADE IGD ↓ | GDE3 HV ↑ | NSDE HV ↑ | OADE HV ↑ |
-|---|---:|---:|---:|---:|---:|---:|
-| DTLZ1 | **0.002152** | 0.0021947 | 0.0022372 | 0.2334 | **0.23341** | 0.23324 |
-| DTLZ2 | 0.0050022 | **0.0049256** | 0.0050875 | **0.41989** | 0.41984 | 0.41896 |
-| DTLZ3 | 62.965 | 49.026 | **1.3754** | 0 | 0 | **0.07653** |
-| DTLZ4 | 0.041919 | 0.04385 | **0.0051036** | 0.40442 | 0.40359 | **0.41887** |
-| DTLZ5 | 0.0048942 | **0.0048705** | 0.0050283 | **0.41989** | 0.41984 | 0.41896 |
-| DTLZ6 | 0.05143 | 0.036248 | **0.0049786** | 0.33729 | 0.36309 | **0.4199** |
-| DTLZ7 | 0.0051824 | **0.0051745** | 0.074715 | 0.75054 | **0.75065** | 0.70712 |
+Cả 840 lượt chạy đều hợp lệ. Mỗi bài dùng 30 seed ghép cặp (301–330). Bốn thuật toán dùng cùng quần thể khởi tạo uniform gồm 100 cá thể theo từng seed và trần 20.000 lượt đánh giá. Hai bảng trình bày trung bình cộng. So với OADE gốc, kiểm định Wilcoxon ghép cặp cho thấy GapSearch tốt hơn trên 5/7 bài về IGD và 7/7 bài về HV sau hiệu chỉnh Holm chung cho 42 phép so sánh (α = 0,05). [Kết quả theo seed](src/research/gap_dtlz2obj.csv) · [Kiểm định ghép cặp](src/research/gap_dtlz2obj_paired.csv)
+
+**IGD ↓**
+
+| Bài toán | GDE3 | NSDE | OADE gốc | OADE-GapSearch |
+|---|---:|---:|---:|---:|
+| DTLZ1 | 0.0021846 | 0.0021921 | 0.0024257 | **0.0020787** |
+| DTLZ2 | 0.0050530 | 0.0050148 | 0.0050700 | **0.0048776** |
+| DTLZ3 | 59.2384144 | 47.9526669 | 1.8349765 | **0.0049087** |
+| DTLZ4 | 0.0050111 | 0.0051230 | 0.0050590 | **0.0048561** |
+| DTLZ5 | 0.0049285 | 0.0049096 | 0.0050006 | **0.0047362** |
+| DTLZ6 | 0.0517835 | 0.0358290 | 0.0049584 | **0.0048239** |
+| DTLZ7 | 0.0051241 | 0.0051729 | 0.0823890 | **0.0049186** |
+
+**HV ↑**
+
+| Bài toán | GDE3 | NSDE | OADE gốc | OADE-GapSearch |
+|---|---:|---:|---:|---:|
+| DTLZ1 | 0.2333820 | 0.2334194 | 0.2330777 | **0.2335064** |
+| DTLZ2 | 0.4198928 | 0.4198872 | 0.4190050 | **0.4201702** |
+| DTLZ3 | 0.0000000 | 0.0000000 | 0.0769111 | **0.4200596** |
+| DTLZ4 | 0.4198915 | **0.4199143** | 0.4189139 | 0.4198286 |
+| DTLZ5 | 0.4198928 | 0.4198872 | 0.4190050 | **0.4201702** |
+| DTLZ6 | 0.3364805 | 0.3638969 | 0.4199225 | **0.4202042** |
+| DTLZ7 | 0.7505940 | 0.7506933 | 0.7022365 | **0.7517686** |
 
 ### DTLZ1–7 · 3 mục tiêu
 
-| Bài toán | GDE3 IGD ↓ | NSDE IGD ↓ | OADE IGD ↓ | GDE3 HV ↑ | NSDE HV ↑ | OADE HV ↑ |
-|---|---:|---:|---:|---:|---:|---:|
-| DTLZ1 | 0.044413 | 0.042903 | **0.028733** | 0.17716 | 0.17747 | **0.18498** |
-| DTLZ2 | 0.072544 | **0.072279** | 0.075634 | 0.67813 | 0.67966 | **0.68517** |
-| DTLZ3 | 78.98 | 79.155 | **2.6145** | 0 | 0 | **0.052278** |
-| DTLZ4 | **0.0716** | 0.072236 | 0.078493 | 0.68237 | **0.68423** | 0.68266 |
-| DTLZ5 | 0.0057733 | **0.0055894** | 0.0058815 | 0.15072 | **0.15072** | 0.15042 |
-| DTLZ6 | 0.19809 | 0.19075 | **0.0051463** | 0.03614 | 0.038802 | **0.1513** |
-| DTLZ7 | 0.092683 | **0.078636** | 0.24952 | 1.1629 | **1.1743** | 1.1077 |
+Trung bình trên 30 seed ghép cặp (301–330), quần thể 100 và trần 20.000 lượt đánh giá. Runner chính thức tái lập chính xác IGD, HV và số lượt đánh giá của cả 210 lượt GapSearch đã lưu. Trên DTLZ4, GDE3 và NSDE đạt IGD thấp hơn GapSearch. [CSV](src/research/gap_dtlz_many.csv) · [Kiểm định ghép cặp](src/research/gap_dtlz_many_paired.csv)
+
+**IGD ↓**
+
+| Bài toán | GDE3 | NSDE | OADE gốc | OADE-GapSearch |
+|---|---:|---:|---:|---:|
+| DTLZ1 | 0.03902195 | 0.03824942 | 0.06255783 | **0.02943667** |
+| DTLZ2 | 0.0723686 | **0.07218568** | 0.07767727 | 0.07228897 |
+| DTLZ3 | 84.09072 | 79.66281 | 3.093507 | **0.07495982** |
+| DTLZ4 | 0.07175493 | **0.07052502** | 0.07752036 | 0.07724503 |
+| DTLZ5 | 0.005563239 | 0.005573003 | 0.005978753 | **0.005276948** |
+| DTLZ6 | 0.1920003 | 0.1950447 | **0.00516493** | 0.005234206 |
+| DTLZ7 | 0.07950742 | 0.07897491 | 0.3490411 | **0.07654018** |
+
+**HV ↑**
+
+| Bài toán | GDE3 | NSDE | OADE gốc | OADE-GapSearch |
+|---|---:|---:|---:|---:|
+| DTLZ1 | 0.1793113 | 0.1799855 | 0.171101 | **0.1845373** |
+| DTLZ2 | 0.6792385 | 0.6790349 | 0.6853653 | **0.7106074** |
+| DTLZ3 | 0 | 0 | 0.01326361 | **0.6988181** |
+| DTLZ4 | 0.6850484 | 0.6875027 | 0.68506 | **0.6983421** |
+| DTLZ5 | 0.1507655 | 0.1506888 | 0.1504896 | **0.1513506** |
+| DTLZ6 | 0.03833869 | 0.03733332 | 0.1513274 | **0.1514486** |
+| DTLZ7 | 1.169028 | 1.170579 | 1.050449 | **1.213182** |
 
 ### DTLZ1–7 · 5 mục tiêu
 

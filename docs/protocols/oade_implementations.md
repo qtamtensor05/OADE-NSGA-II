@@ -1,15 +1,17 @@
-# Hai bản triển khai OADE
+# OADE-NSGA-II và OADE-GapSearch
 
-## Bản chính — một cấu hình thống nhất
+## OADE-NSGA-II gốc
 
-Mã nguồn: [`src/oade_nsga2/`](../../src/oade_nsga2/). Cấu hình benchmark: [`config/algorithms/oade_nsga2.yaml`](../../config/algorithms/oade_nsga2.yaml), runner `local_oade`.
+Bản chốt nằm trong [oade_nsga2](../../src/oade_nsga2/). Lớp `OADE_NSGAII` dùng DE/SBX cho mọi số mục tiêu. Chọn [cấu hình OADE_NSGAII](../../config/algorithms/oade_nsga2.yaml) với runner `local_oade` để tái lập đối chứng.
 
-Đây là một bản triển khai độc lập, không kế thừa hoặc import thuật toán từ bản research. Không có các công tắc ablation, nhánh classic/no-restart, fixed probability, các tùy chọn khởi tạo khác.
+## OADE-GapSearch
+
+Bản nâng cấp kế thừa OADE gốc, bổ sung sinh con bằng GapSearch cho hai và ba mục tiêu. Lớp `OADEGapSearch` nằm trong [oade_nsga2_gapsearch](../../src/oade_nsga2_gapsearch/). Chọn [cấu hình OADE_GapSearch](../../config/algorithms/oade_gapsearch.yaml) với runner `local_oade_gapsearch` để ghi nhận thuật toán riêng trong benchmark.
 
 | Thành phần | Cơ chế cố định |
 |:---|:---|
 | Khởi tạo | Uniform theo seed, như benchmark 7 thuật toán cũ |
-| DE/SBX | Kết hợp hai toán tử, xác suất DE ban đầu 0,5 |
+| Sinh nghiệm con | Hai và ba mục tiêu dùng GapSearch và dành các vị trí còn lại cho DE/SBX. Từ bốn mục tiêu trở lên, DE/SBX đảm nhiệm toàn bộ các vị trí trước bước OBL định kỳ. Xác suất DE ban đầu là 0,5. |
 | Cập nhật xác suất | **Success-rate** chuẩn hóa theo số trial từng toán tử |
 | F/CR | Thích nghi; giá trị đầu 0,65 / 0,5 |
 | Thành công của offspring | Không bị trội trong pool cha–con **trước loại trùng**; không dựa vào rank thiếu/stale |
@@ -25,41 +27,59 @@ Các giá trị cơ chế được ghi ở [`configuration.py`](../../src/oade_n
 Seed, số thế hệ/ngân sách, kích thước quần thể và bài toán là điều khiển **lượt chạy**, không phải các option chọn cơ chế. Benchmark ZDT chuẩn vẫn là population 100, cap 20.000, 30 seed 42–71 trên 5 bài. Các lượt nhỏ chỉ dùng để kiểm tra kỹ thuật.
 
 ```python
-from oade_nsga2 import OADE_NSGAII, ProblemWrapper
+from oade_nsga2 import ProblemWrapper
+from oade_nsga2_gapsearch import OADEGapSearch
 
-solver = OADE_NSGAII(ProblemWrapper(problem), pop_size=100, n_gen=200, seed=42)
+solver = OADEGapSearch(ProblemWrapper(problem), pop_size=100, n_gen=200, seed=42)
 front = solver.run()
 ```
 
-Ví dụ này chạy theo số thế hệ; để so sánh ở cap objective cố định, dùng pipeline benchmark và runner `local_oade`.
+Ví dụ này chạy theo số thế hệ; để so sánh ở cap objective cố định, dùng pipeline benchmark và runner `local_oade_gapsearch`.
 
-### Lưu đồ một lượt chạy
+### Lưu đồ OADE-GapSearch
 
-Lưu đồ mô tả vòng lặp của bản chính. Mỗi thế hệ bắt đầu bằng việc kiểm tra quần thể cha và kết thúc khi đã chọn quần thể cho thế hệ kế tiếp. [Mã nguồn của `OADE_NSGAII.run()`](../../src/oade_nsga2/algorithm.py)
+Số mục tiêu của bài toán xác định cách sinh con trong suốt lượt chạy. Với hai hoặc ba mục tiêu, GapSearch hoạt động ở mỗi thế hệ. Cả hai nhánh dùng chung cơ chế kiểm tra trì trệ, OBL định kỳ và chọn lọc. [Vòng lặp OADE](../../src/oade_nsga2/algorithm.py) · [Các bước GapSearch](../../src/oade_nsga2_gapsearch/algorithm.py)
 
 ```mermaid
 flowchart TD
-    init(["Khởi tạo theo seed và đánh giá quần thể ban đầu"]) --> loop{"Còn thế hệ cần chạy?"}
+    init(["Khởi tạo uniform theo seed, đánh giá và xếp hạng quần thể"]) --> setup{"Số mục tiêu?"}
+    setup -->|Hai hoặc ba| anchor["Chọn cá thể đầu làm neo, đặt tập biến đã học rỗng và xáo thứ tự biến một lần"]
+    setup -->|Từ bốn trở lên| loop
+    anchor --> loop{"Còn thế hệ cần chạy?"}
     loop -->|Không| result(["Trả về giá trị mục tiêu của quần thể cuối"])
     loop -->|Có| stalled{"Đủ 20 thế hệ trì trệ và đa dạng đã suy giảm?"}
-    stalled -->|Có| restart["Giữ cá thể ưu tú, sinh lại phần còn lại bằng OBL hoặc nhiễu Gauss"]
-    stalled -->|Không| children
-    restart --> children["Với mỗi cá thể, chọn toán tử theo xác suất DE để sinh một nghiệm con"]
-    children --> de["DE: đột biến và lai ghép"]
-    children --> sbx["SBX: lai ghép và đột biến đa thức"]
-    de --> periodic{"Chỉ số thế hệ là 0, 10, 20, …?"}
-    sbx --> periodic
-    periodic -->|Có| obl["Bổ sung nghiệm đối lập theo OBL"]
+    stalled -->|Có| restart["Giữ ít nhất 80% cá thể ưu tú, sinh lại phần còn lại bằng OBL hoặc nhiễu Gauss"]
+    restart --> mode
+    stalled -->|Không| mode{"Số mục tiêu?"}
+    mode -->|Hai hoặc ba| poll["GapSearch · Chọn biến kế tiếp theo thứ tự tuần hoàn. Tạo 16 nghiệm thăm dò bằng cách chỉ đổi biến đó ở nghiệm neo"]
+    poll --> transfer["Tạo 24 nghiệm từ cha chọn ngẫu nhiên. Chép các tọa độ đã học từ neo sang từng nghiệm"]
+    transfer --> dimensions{"Cách chọn cặp nghiệm hạng 1?"}
+    dimensions -->|Hai mục tiêu| adjacent["Sắp theo mục tiêu thứ nhất, lấy tối đa 18 cặp kề nhau có khoảng cách chuẩn hóa lớn nhất"]
+    dimensions -->|Ba mục tiêu| nearest["Chuẩn hóa ba mục tiêu, nối mỗi nghiệm với tối đa ba láng giềng gần nhất và loại cạnh trùng"]
+    nearest --> sparse["Chọn tối đa 18 cạnh có trung điểm xa cả front và các trung điểm đã chọn"]
+    adjacent --> interpolate["Sinh con tại trung điểm của hai cha trong không gian biến quyết định"]
+    sparse --> interpolate
+    interpolate --> fill["Dùng DE/SBX cho các vị trí còn lại"]
+    mode -->|Từ bốn trở lên| standard["OADE · Chọn DE hoặc SBX theo xác suất DE cho từng vị trí sinh con"]
+    fill --> periodic
+    standard --> periodic{"Chỉ số thế hệ là 0, 10, 20, …?"}
+    periodic -->|Có| obl["Sinh, đánh giá và bổ sung nghiệm đối lập"]
     periodic -->|Không| evaluate
     obl --> evaluate["Đánh giá các nghiệm con chưa có giá trị mục tiêu"]
-    evaluate --> pool["Gộp cha và con, lưu tập gốc để đánh giá thành công"]
+    evaluate --> check{"Hai hoặc ba mục tiêu?"}
+    check -->|Có| improve{"Khi duyệt các nghiệm thăm dò, có nghiệm trội hơn neo tạm thời?"}
+    improve -->|Có| update["Nhận neo mới sau lượt duyệt và đánh dấu biến vừa thăm dò là đã học"]
+    improve -->|Không| pool
+    update --> pool
+    check -->|Không| pool["Gộp cha và con, lưu tập gốc để xét thành công của DE/SBX"]
     pool --> select["Loại trùng, bổ sung nếu thiếu, chọn quần thể theo hạng Pareto và khoảng cách chen chúc"]
-    select --> adapt["Dùng tập gốc để cập nhật trung bình F, CR và xác suất chọn DE"]
-    adapt --> history["Ghi lịch sử thế hệ"]
-    history --> loop
+    select --> adapt["Dùng tập gốc để cập nhật xác suất DE và trung bình F, CR. Ghi lịch sử thế hệ"]
+    adapt --> loop
 ```
 
-Hai nhánh DE và SBX biểu diễn lựa chọn **cho từng cá thể**, nên một thế hệ có thể dùng cả hai toán tử. OBL (học đối lập) bổ sung nghiệm theo lịch riêng, kể cả khi quần thể vẫn tiến triển. Khi chạy benchmark với ngân sách cố định, các lượt đánh giá để tạo nghiệm đối lập hoặc khởi động lại đều được tính vào ngân sách chung.
+**Sinh con với quần thể 100.** Trong 16 nghiệm thăm dò, 8 giá trị của biến được lấy mẫu trải trên toàn miền, 6 giá trị ở quanh neo và 2 giá trị ở hai biên. Với hai mục tiêu, GapSearch sắp các nghiệm hạng 1 theo mục tiêu thứ nhất, chuẩn hóa chênh lệch theo khoảng biến thiên của từng mục tiêu rồi xếp các cặp kề nhau theo khoảng cách Euclid. Với ba mục tiêu, thuật toán xét các cạnh láng giềng trong không gian mục tiêu chuẩn hóa. Mỗi lần chọn cạnh có trung điểm cách xa nhất tập gồm front hiện tại và các trung điểm đã chọn. Khi khoảng cách lớn nhất còn lại không quá 10⁻¹², bước chọn cạnh dừng. Nếu có đủ 18 cặp, 42 vị trí còn lại dùng DE/SBX. OBL bổ sung nghiệm ngoài 100 vị trí này. Mọi lượt đánh giá, kể cả khi restart, đều tính vào ngân sách chung.
+
+**Cập nhật neo.** Sau khi đánh giá, thuật toán bắt đầu với neo hiện tại và duyệt riêng các nghiệm thăm dò. Một nghiệm thay neo tạm thời khi mọi giá trị mục tiêu đều nhỏ hơn hoặc bằng giá trị ở neo tạm thời và ít nhất một giá trị nhỏ hơn. Nếu neo đã đổi sau lượt duyệt, thuật toán lưu neo mới và đánh dấu biến vừa xét. Bước chuyển tọa độ bắt đầu dùng thông tin này từ thế hệ kế tiếp. Cả ba nhóm con GapSearch đều tham gia chọn lọc; việc học xác suất DE/SBX và tham số F, CR sử dụng các nghiệm có nhãn toán tử tương ứng.
 
 ## Bản nghiên cứu — giữ các tùy chọn và instrumentation
 
